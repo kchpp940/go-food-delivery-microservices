@@ -62,7 +62,7 @@ func (r *redisProductRepository) PutProduct(
 		)
 	}
 
-	if err := r.redisClient.HSetNX(ctx, r.getRedisProductPrefixKey(), key, productBytes).Err(); err != nil {
+	if err := r.redisClient.HSet(ctx, r.getRedisProductPrefixKey(), key, productBytes).Err(); err != nil {
 		return utils.TraceErrStatusFromSpan(
 			span,
 			errors.WrapIf(
