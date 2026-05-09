@@ -9,6 +9,12 @@
     "host": "localhost",
     "development": true
   },
+  "productsGrpcOptions": {
+    "name": "catalogwriteservice",
+    "port": ":6001",
+    "host": "localhost",
+    "development": true
+  },
   "echoHttpOptions": {
     "name": "orderservice",
     "port": ":8000",

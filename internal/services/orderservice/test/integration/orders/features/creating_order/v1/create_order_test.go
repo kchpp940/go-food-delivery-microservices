@@ -80,6 +80,7 @@ var _ = Describe("Create Order Feature", func() {
 			command, err = createOrderCommandV1.NewCreateOrder(
 				[]*dtosV1.ShopItemDto{
 					{
+						ProductId:   gofakeit.UUID(),
 						Quantity:    uint64(gofakeit.Number(1, 10)),
 						Description: gofakeit.AdjectiveDescriptive(),
 						Price:       gofakeit.Price(100, 10000),
@@ -117,6 +118,7 @@ var _ = Describe("Create Order Feature", func() {
 			command, err = createOrderCommandV1.NewCreateOrder(
 				[]*dtosV1.ShopItemDto{
 					{
+						ProductId:   gofakeit.UUID(),
 						Quantity:    uint64(gofakeit.Number(1, 10)),
 						Description: gofakeit.AdjectiveDescriptive(),
 						Price:       gofakeit.Price(100, 10000),
@@ -171,6 +173,7 @@ var _ = Describe("Create Order Feature", func() {
 			command, err = createOrderCommandV1.NewCreateOrder(
 				[]*dtosV1.ShopItemDto{
 					{
+						ProductId:   gofakeit.UUID(),
 						Quantity:    uint64(gofakeit.Number(1, 10)),
 						Description: gofakeit.AdjectiveDescriptive(),
 						Price:       gofakeit.Price(100, 10000),

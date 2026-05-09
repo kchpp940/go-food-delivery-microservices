@@ -12,6 +12,7 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/aggregate"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/contracts"
 )
 
 type CreateOrderHandler struct {
@@ -19,14 +20,21 @@ type CreateOrderHandler struct {
 	// goland can't detect this generic type, but it is ok in vscode
 	aggregateStore store.AggregateStore[*aggregate.Order]
 	tracer         tracing.AppTracer
+	productClient  contracts.ProductServiceClient
 }
 
 func NewCreateOrderHandler(
 	log logger.Logger,
 	aggregateStore store.AggregateStore[*aggregate.Order],
 	tracer tracing.AppTracer,
+	productClient contracts.ProductServiceClient,
 ) *CreateOrderHandler {
-	return &CreateOrderHandler{log: log, aggregateStore: aggregateStore, tracer: tracer}
+	return &CreateOrderHandler{
+		log:            log,
+		aggregateStore: aggregateStore,
+		tracer:         tracer,
+		productClient:  productClient,
+	}
 }
 
 func (c *CreateOrderHandler) Handle(
@@ -40,6 +48,44 @@ func (c *CreateOrderHandler) Handle(
 				err,
 				"[CreateOrderHandler_Handle.Map] error in the mapping shopItems",
 			)
+	}
+
+	for _, item := range shopItems {
+		product, err := c.productClient.GetProductById(ctx, item.ProductId())
+		if err != nil {
+			c.log.Errorw(
+				fmt.Sprintf("[CreateOrderHandler_Handle] failed to validate product with id: %s", item.ProductId()),
+				logger.Fields{"error": err, "productId": item.ProductId()},
+			)
+			return nil, err
+		}
+
+		if product == nil {
+			err := customErrors.NewNotFoundError(
+				fmt.Sprintf("[CreateOrderHandler_Handle] product not found with id: %s", item.ProductId()),
+			)
+			c.log.Errorw(
+				fmt.Sprintf("[CreateOrderHandler_Handle] product not found with id: %s", item.ProductId()),
+				logger.Fields{"productId": item.ProductId()},
+			)
+			return nil, err
+		}
+
+		if item.Price() != product.Price {
+			c.log.Errorw(
+				fmt.Sprintf(
+					"[CreateOrderHandler_Handle] price mismatch for product %s: expected %f, got %f",
+					item.ProductId(),
+					product.Price,
+					item.Price(),
+				),
+				logger.Fields{
+					"productId":    item.ProductId(),
+					"expectedPrice": product.Price,
+					"actualPrice":  item.Price(),
+				},
+			)
+		}
 	}
 
 	order, err := aggregate.NewOrder(

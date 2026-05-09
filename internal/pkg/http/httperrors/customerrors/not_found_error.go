@@ -13,7 +13,7 @@ func NewNotFoundError(message string) NotFoundError {
 	stackErr := errors.WrapIf(notFoundErrMessage, message)
 
 	notFoundError := &notFoundError{
-		CustomError: NewCustomError(stackErr, http.StatusBadRequest, message),
+		CustomError: NewCustomError(stackErr, http.StatusNotFound, message),
 	}
 
 	return notFoundError

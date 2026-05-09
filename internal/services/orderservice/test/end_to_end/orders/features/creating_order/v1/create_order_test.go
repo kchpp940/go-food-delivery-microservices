@@ -56,6 +56,7 @@ var _ = Describe("CreateOrder Feature", func() {
 				DeliveryTime:    customTypes.CustomTime(time.Now()),
 				ShopItems: []*dtosV1.ShopItemDto{
 					{
+						ProductId:   gofakeit.UUID(),
 						Quantity:    uint64(gofakeit.Number(1, 10)),
 						Description: gofakeit.AdjectiveDescriptive(),
 						Price:       gofakeit.Price(100, 10000),

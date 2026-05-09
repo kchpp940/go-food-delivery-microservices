@@ -2,22 +2,30 @@ package value_objects
 
 import (
 	"fmt"
+
+	uuid "github.com/satori/go.uuid"
 )
 
 type ShopItem struct {
+	productId   uuid.UUID
 	title       string
 	description string
 	quantity    uint64
 	price       float64
 }
 
-func CreateNewShopItem(title string, description string, quantity uint64, price float64) *ShopItem {
+func CreateNewShopItem(productId uuid.UUID, title string, description string, quantity uint64, price float64) *ShopItem {
 	return &ShopItem{
+		productId:   productId,
 		title:       title,
 		description: description,
 		quantity:    quantity,
 		price:       price,
 	}
+}
+
+func (s *ShopItem) ProductId() uuid.UUID {
+	return s.productId
 }
 
 func (s *ShopItem) Title() string {
@@ -37,7 +45,8 @@ func (s *ShopItem) Price() float64 {
 }
 
 func (s *ShopItem) String() string {
-	return fmt.Sprintf("Title: {%s}, Description: {%s}, Quantity: {%v}, Price: {%v},",
+	return fmt.Sprintf("ProductId: {%s}, Title: {%s}, Description: {%s}, Quantity: {%v}, Price: {%v},",
+		s.productId,
 		s.title,
 		s.description,
 		s.quantity,
