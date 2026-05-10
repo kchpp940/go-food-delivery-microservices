@@ -108,7 +108,6 @@ func ConfigureOrdersMappings() error {
 	err = mapper.CreateCustomMap[*dtosV1.ShopItemDto, *value_objects.ShopItem](
 		func(src *dtosV1.ShopItemDto) *value_objects.ShopItem {
 			return value_objects.CreateNewShopItem(
-				src.ProductId,
 				src.Title,
 				src.Description,
 				src.Quantity,
@@ -136,7 +135,6 @@ func ConfigureOrdersMappings() error {
 	err = mapper.CreateCustomMap[*value_objects.ShopItem, *grpcOrderService.ShopItem](
 		func(src *value_objects.ShopItem) *grpcOrderService.ShopItem {
 			return &grpcOrderService.ShopItem{
-				ProductId:   src.ProductId(),
 				Title:       src.Title(),
 				Description: src.Description(),
 				Quantity:    src.Quantity(),
@@ -152,7 +150,6 @@ func ConfigureOrdersMappings() error {
 	err = mapper.CreateCustomMap[*grpcOrderService.ShopItem, *value_objects.ShopItem](
 		func(src *grpcOrderService.ShopItem) *value_objects.ShopItem {
 			return value_objects.CreateNewShopItem(
-				src.ProductId,
 				src.Title,
 				src.Description,
 				src.Quantity,

@@ -13,6 +13,7 @@ import (
 	typeMapper "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/reflection/typemapper"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
 	domainExceptions "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/exceptions/domain_exceptions"
+	cancelOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/cancelling_order/v1/events/domain_events"
 	createOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/events/domain_events"
 	updateOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/updating_shopping_card/v1/events"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
@@ -109,11 +110,53 @@ func (o *Order) UpdateShoppingCard(shopItems []*value_objects.ShopItem) error {
 	return nil
 }
 
+func (o *Order) CancelOrder(cancelReason string) error {
+	if o.canceled {
+		return nil
+	}
+
+	if o.completed {
+		return domainExceptions.NewOrderCannotBeCanceledError(
+			o.Id().String(),
+			"order is already completed",
+		)
+	}
+
+	if o.paid {
+		return domainExceptions.NewOrderCannotBeCanceledError(
+			o.Id().String(),
+			"order is already paid",
+		)
+	}
+
+	if o.submitted {
+		return domainExceptions.NewOrderCannotBeCanceledError(
+			o.Id().String(),
+			"order is in delivery",
+		)
+	}
+
+	event, err := cancelOrderDomainEventsV1.NewOrderCanceledEventV1(o.Id(), cancelReason)
+	if err != nil {
+		return err
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (o *Order) When(event domain.IDomainEvent) error {
 	switch evt := event.(type) {
 
 	case *createOrderDomainEventsV1.OrderCreatedV1:
 		return o.onOrderCreated(evt)
+
+	case *cancelOrderDomainEventsV1.OrderCanceledV1:
+		return o.onOrderCanceled(evt)
 
 	default:
 		return errors.InvalidEventTypeError
@@ -132,6 +175,14 @@ func (o *Order) onOrderCreated(evt *createOrderDomainEventsV1.OrderCreatedV1) er
 	o.deliveredTime = evt.DeliveredTime
 	o.createdAt = evt.CreatedAt
 	o.SetId(evt.GetAggregateId()) // o.SetId(evt.Id)
+
+	return nil
+}
+
+func (o *Order) onOrderCanceled(evt *cancelOrderDomainEventsV1.OrderCanceledV1) error {
+	o.canceled = true
+	o.cancelReason = evt.CancelReason
+	o.updatedAt = time.Now()
 
 	return nil
 }

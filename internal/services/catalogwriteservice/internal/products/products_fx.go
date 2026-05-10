@@ -10,7 +10,6 @@ import (
 	gettingproductbyidv1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/products/features/gettingproductbyid/v1"
 	gettingproductsv1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/products/features/gettingproducts/v1"
 	searchingproductsv1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/products/features/searchingproduct/v1"
-	updateavailabilityv1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/products/features/updateproductavailability/v1"
 	updatingoroductsv1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/products/features/updatingproduct/v1"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/shared/grpc"
 
@@ -64,10 +63,6 @@ var Module = fx.Module(
 			updatingoroductsv1.NewUpdateProductHandler,
 			"product-handlers",
 		),
-		cqrs.AsHandler(
-			updateavailabilityv1.NewUpdateProductAvailabilityHandler,
-			"product-handlers",
-		),
 	),
 
 	// add endpoints to DI
@@ -94,10 +89,6 @@ var Module = fx.Module(
 		),
 		route.AsRoute(
 			deletingproductv1.NewDeleteProductEndpoint,
-			"product-routes",
-		),
-		route.AsRoute(
-			updateavailabilityv1.NewUpdateProductAvailabilityEndpoint,
 			"product-routes",
 		),
 	),

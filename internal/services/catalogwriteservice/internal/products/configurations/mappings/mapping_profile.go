@@ -41,7 +41,6 @@ func ConfigureProductsMappings() error {
 				Name:        product.Name,
 				Description: product.Description,
 				Price:       product.Price,
-				IsAvailable: product.IsAvailable,
 				CreatedAt:   timestamppb.New(product.CreatedAt),
 				UpdatedAt:   timestamppb.New(product.UpdatedAt),
 			}
@@ -58,7 +57,6 @@ func ConfigureProductsMappings() error {
 				Name:        product.Name,
 				Description: product.Description,
 				Price:       product.Price,
-				IsAvailable: product.IsAvailable,
 				CreatedAt:   timestamppb.New(product.CreatedAt),
 				UpdatedAt:   timestamppb.New(product.UpdatedAt),
 			}

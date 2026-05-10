@@ -8,11 +8,10 @@ import "google/protobuf/timestamp.proto";
 
 
 message ShopItem {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message Order {
@@ -51,11 +50,10 @@ message OrderReadModel {
 }
 
 message ShopItemReadModel {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message CreateOrderReq {
@@ -75,6 +73,17 @@ message SubmitOrderReq {
 
 message SubmitOrderRes {
   string OrderId = 1;
+}
+
+message CancelOrderReq {
+  string OrderId = 1;
+  string CancelReason = 2;
+}
+
+message CancelOrderRes {
+  string OrderId = 1;
+  bool Canceled = 2;
+  string CancelReason = 3;
 }
 
 message GetOrderByIDReq {
@@ -114,6 +123,7 @@ message Pagination {
 service OrdersService {
   rpc CreateOrder(CreateOrderReq) returns (CreateOrderRes);
   rpc SubmitOrder(SubmitOrderReq) returns (SubmitOrderRes);
+  rpc CancelOrder(CancelOrderReq) returns (CancelOrderRes);
   rpc UpdateShoppingCart(UpdateShoppingCartReq) returns (UpdateShoppingCartRes);
   rpc GetOrderByID(GetOrderByIDReq) returns (GetOrderByIDRes);
   rpc GetOrders(GetOrdersReq) returns (GetOrdersRes);

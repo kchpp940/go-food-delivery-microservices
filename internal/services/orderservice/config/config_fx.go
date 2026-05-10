@@ -10,6 +10,5 @@ var Module = fx.Module("appconfigfx",
 	// - execute its func only if it requested
 	fx.Provide(
 		NewConfig,
-		ProvideCatalogGrpcConfig,
 	),
 )

@@ -13,17 +13,15 @@ type UpdateProduct struct {
 	Name        string
 	Description string
 	Price       float64
-	IsAvailable bool
 	UpdatedAt   time.Time
 }
 
-func NewUpdateProduct(productId uuid.UUID, name string, description string, price float64, isAvailable bool) (*UpdateProduct, error) {
+func NewUpdateProduct(productId uuid.UUID, name string, description string, price float64) (*UpdateProduct, error) {
 	product := &UpdateProduct{
 		ProductId:   productId,
 		Name:        name,
 		Description: description,
 		Price:       price,
-		IsAvailable: isAvailable,
 		UpdatedAt:   time.Now(),
 	}
 	if err := product.Validate(); err != nil {

@@ -5,25 +5,19 @@ import (
 )
 
 type ShopItem struct {
-	productId   string
 	title       string
 	description string
 	quantity    uint64
 	price       float64
 }
 
-func CreateNewShopItem(productId string, title string, description string, quantity uint64, price float64) *ShopItem {
+func CreateNewShopItem(title string, description string, quantity uint64, price float64) *ShopItem {
 	return &ShopItem{
-		productId:   productId,
 		title:       title,
 		description: description,
 		quantity:    quantity,
 		price:       price,
 	}
-}
-
-func (s *ShopItem) ProductId() string {
-	return s.productId
 }
 
 func (s *ShopItem) Title() string {

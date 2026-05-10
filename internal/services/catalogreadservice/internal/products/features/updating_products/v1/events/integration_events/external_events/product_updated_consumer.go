@@ -71,7 +71,6 @@ func (c *productUpdatedConsumer) Handle(
 		message.Name,
 		message.Description,
 		message.Price,
-		message.IsAvailable,
 	)
 	if err != nil {
 		validationErr := customErrors.NewValidationErrorWrap(
