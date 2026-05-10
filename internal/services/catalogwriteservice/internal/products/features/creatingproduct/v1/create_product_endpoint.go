@@ -50,10 +50,19 @@ func (ep *createProductEndpoint) handler() echo.HandlerFunc {
 			return badRequestErr
 		}
 
+		isAvailable := true
+		if request.IsAvailable {
+			isAvailable = request.IsAvailable
+		}
+
 		command, err := NewCreateProductWithValidation(
 			request.Name,
 			request.Description,
 			request.Price,
+			isAvailable,
+			request.ImageUrl,
+			request.ShopId,
+			request.ShopName,
 		)
 		if err != nil {
 			return err

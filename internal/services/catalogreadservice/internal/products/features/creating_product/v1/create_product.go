@@ -14,6 +14,10 @@ type CreateProduct struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
+	ImageUrl    string
+	ShopId      string
+	ShopName    string
 	CreatedAt   time.Time
 }
 
@@ -22,6 +26,10 @@ func NewCreateProduct(
 	name string,
 	description string,
 	price float64,
+	isAvailable bool,
+	imageUrl string,
+	shopId string,
+	shopName string,
 	createdAt time.Time,
 ) (*CreateProduct, error) {
 	command := &CreateProduct{
@@ -30,6 +38,10 @@ func NewCreateProduct(
 		Name:        name,
 		Description: description,
 		Price:       price,
+		IsAvailable: isAvailable,
+		ImageUrl:    imageUrl,
+		ShopId:      shopId,
+		ShopName:    shopName,
 		CreatedAt:   createdAt,
 	}
 	if err := command.Validate(); err != nil {

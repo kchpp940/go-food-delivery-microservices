@@ -19,6 +19,10 @@ type CreateProduct struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
+	ImageUrl    string
+	ShopId      string
+	ShopName    string
 	CreatedAt   time.Time
 }
 
@@ -27,6 +31,10 @@ func NewCreateProduct(
 	name string,
 	description string,
 	price float64,
+	isAvailable bool,
+	imageUrl string,
+	shopId string,
+	shopName string,
 ) *CreateProduct {
 	command := &CreateProduct{
 		Command:     cqrs.NewCommandByT[CreateProduct](),
@@ -34,6 +42,10 @@ func NewCreateProduct(
 		Name:        name,
 		Description: description,
 		Price:       price,
+		IsAvailable: isAvailable,
+		ImageUrl:    imageUrl,
+		ShopId:      shopId,
+		ShopName:    shopName,
 		CreatedAt:   time.Now(),
 	}
 
@@ -45,8 +57,12 @@ func NewCreateProductWithValidation(
 	name string,
 	description string,
 	price float64,
+	isAvailable bool,
+	imageUrl string,
+	shopId string,
+	shopName string,
 ) (*CreateProduct, error) {
-	command := NewCreateProduct(name, description, price)
+	command := NewCreateProduct(name, description, price, isAvailable, imageUrl, shopId, shopName)
 	err := command.Validate()
 
 	return command, err

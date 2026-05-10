@@ -12,6 +12,10 @@ type Product struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
+	ImageUrl    string
+	ShopId      string
+	ShopName    string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }

@@ -24,7 +24,6 @@ const _ = grpc.SupportPackageIsVersion7
 type OrdersServiceClient interface {
 	CreateOrder(ctx context.Context, in *CreateOrderReq, opts ...grpc.CallOption) (*CreateOrderRes, error)
 	SubmitOrder(ctx context.Context, in *SubmitOrderReq, opts ...grpc.CallOption) (*SubmitOrderRes, error)
-	CancelOrder(ctx context.Context, in *CancelOrderReq, opts ...grpc.CallOption) (*CancelOrderRes, error)
 	UpdateShoppingCart(ctx context.Context, in *UpdateShoppingCartReq, opts ...grpc.CallOption) (*UpdateShoppingCartRes, error)
 	GetOrderByID(ctx context.Context, in *GetOrderByIDReq, opts ...grpc.CallOption) (*GetOrderByIDRes, error)
 	GetOrders(ctx context.Context, in *GetOrdersReq, opts ...grpc.CallOption) (*GetOrdersRes, error)
@@ -50,15 +49,6 @@ func (c *ordersServiceClient) CreateOrder(ctx context.Context, in *CreateOrderRe
 func (c *ordersServiceClient) SubmitOrder(ctx context.Context, in *SubmitOrderReq, opts ...grpc.CallOption) (*SubmitOrderRes, error) {
 	out := new(SubmitOrderRes)
 	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/SubmitOrder", in, out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *ordersServiceClient) CancelOrder(ctx context.Context, in *CancelOrderReq, opts ...grpc.CallOption) (*CancelOrderRes, error) {
-	out := new(CancelOrderRes)
-	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/CancelOrder", in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +88,6 @@ func (c *ordersServiceClient) GetOrders(ctx context.Context, in *GetOrdersReq, o
 type OrdersServiceServer interface {
 	CreateOrder(context.Context, *CreateOrderReq) (*CreateOrderRes, error)
 	SubmitOrder(context.Context, *SubmitOrderReq) (*SubmitOrderRes, error)
-	CancelOrder(context.Context, *CancelOrderReq) (*CancelOrderRes, error)
 	UpdateShoppingCart(context.Context, *UpdateShoppingCartReq) (*UpdateShoppingCartRes, error)
 	GetOrderByID(context.Context, *GetOrderByIDReq) (*GetOrderByIDRes, error)
 	GetOrders(context.Context, *GetOrdersReq) (*GetOrdersRes, error)
@@ -113,9 +102,6 @@ func (UnimplementedOrdersServiceServer) CreateOrder(context.Context, *CreateOrde
 }
 func (UnimplementedOrdersServiceServer) SubmitOrder(context.Context, *SubmitOrderReq) (*SubmitOrderRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SubmitOrder not implemented")
-}
-func (UnimplementedOrdersServiceServer) CancelOrder(context.Context, *CancelOrderReq) (*CancelOrderRes, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CancelOrder not implemented")
 }
 func (UnimplementedOrdersServiceServer) UpdateShoppingCart(context.Context, *UpdateShoppingCartReq) (*UpdateShoppingCartRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateShoppingCart not implemented")
@@ -170,24 +156,6 @@ func _OrdersService_SubmitOrder_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(OrdersServiceServer).SubmitOrder(ctx, req.(*SubmitOrderReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _OrdersService_CancelOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelOrderReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OrdersServiceServer).CancelOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: "/orders_service.OrdersService/CancelOrder",
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OrdersServiceServer).CancelOrder(ctx, req.(*CancelOrderReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -260,10 +228,6 @@ var OrdersService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SubmitOrder",
 			Handler:    _OrdersService_SubmitOrder_Handler,
-		},
-		{
-			MethodName: "CancelOrder",
-			Handler:    _OrdersService_CancelOrder_Handler,
 		},
 		{
 			MethodName: "UpdateShoppingCart",

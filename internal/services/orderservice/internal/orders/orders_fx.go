@@ -6,7 +6,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/eventstroredb"
 	echocontracts "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/customecho/contracts"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/data/repositories"
-	cancelOrderV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/cancelling_order/v1/endpoints"
 	createOrderV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/endpoints"
 	getOrderByIdV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/endpoints"
 	getOrdersV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_orders/v1/endpoints"
@@ -37,7 +36,6 @@ var Module = fx.Module(
 
 	fx.Provide(
 		route.AsRoute(createOrderV1.NewCreteOrderEndpoint, "order-routes"),
-		route.AsRoute(cancelOrderV1.NewCancelOrderEndpoint, "order-routes"),
 		route.AsRoute(getOrderByIdV1.NewGetOrderByIdEndpoint, "order-routes"),
 		route.AsRoute(getOrdersV1.NewGetOrdersEndpoint, "order-routes"),
 	),

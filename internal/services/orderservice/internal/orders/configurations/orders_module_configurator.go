@@ -1,10 +1,12 @@
 package configurations
 
 import (
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/config"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/core/web/route"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/es/contracts/store"
 	contracts2 "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/fxapp/contracts"
 	grpcServer "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/grpc"
+	grpcConfig "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/grpc/config"
 	echocontracts "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/customecho/contracts"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
@@ -40,14 +42,18 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			orderAggregateStore store.AggregateStore[*aggregate.Order],
 			tracer tracing.AppTracer,
 		) error {
-			// config Orders Mappings
 			err := mappings.ConfigureOrdersMappings()
 			if err != nil {
 				return err
 			}
 
-			// config Orders Mediators
-			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer)
+			catalogGrpcOptions, err := config.BindConfigKey[*grpcConfig.GrpcOptions]("catalogGrpcOptions", c.Environment())
+			if err != nil {
+				return err
+			}
+			catalogGrpcAddr := catalogGrpcOptions.Host + catalogGrpcOptions.Port
+
+			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer, catalogGrpcAddr)
 			if err != nil {
 				return err
 			}

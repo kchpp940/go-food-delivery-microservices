@@ -53,10 +53,19 @@ func (s *ProductGrpcServiceServer) CreateProduct(
 	span.SetAttributes(attribute.Object("Request", req))
 	s.catalogsMetrics.CreateProductGrpcRequests.Add(ctx, 1, grpcMetricsAttr)
 
+	isAvailable := true
+	if req.GetIsAvailable() {
+		isAvailable = req.GetIsAvailable()
+	}
+
 	command, err := createProductCommandV1.NewCreateProductWithValidation(
 		req.GetName(),
 		req.GetDescription(),
 		req.GetPrice(),
+		isAvailable,
+		req.GetImageUrl(),
+		req.GetShopId(),
+		req.GetShopName(),
 	)
 	if err != nil {
 		validationErr := customErrors.NewValidationErrorWrap(
@@ -125,6 +134,10 @@ func (s *ProductGrpcServiceServer) UpdateProduct(
 		req.GetName(),
 		req.GetDescription(),
 		req.GetPrice(),
+		req.GetIsAvailable(),
+		req.GetImageUrl(),
+		req.GetShopId(),
+		req.GetShopName(),
 	)
 	if err != nil {
 		validationErr := customErrors.NewValidationErrorWrap(

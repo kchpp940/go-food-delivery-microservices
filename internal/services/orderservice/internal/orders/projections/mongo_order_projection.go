@@ -15,7 +15,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing/utils"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
-	cancelOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/cancelling_order/v1/events/domain_events"
 	createOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/events/domain_events"
 	createOrderIntegrationEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/events/integration_events"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
@@ -53,8 +52,6 @@ func (m mongoOrderProjection) ProcessEvent(
 	switch evt := streamEvent.Event.(type) {
 	case *createOrderDomainEventsV1.OrderCreatedV1:
 		return m.onOrderCreated(ctx, evt)
-	case *cancelOrderDomainEventsV1.OrderCanceledV1:
-		return m.onOrderCanceled(ctx, evt)
 	}
 
 	return nil
@@ -133,62 +130,6 @@ func (m *mongoOrderProjection) onOrderCreated(
 			orderCreatedEvent.Id,
 		),
 		logger.Fields{"Id": orderRead.Id, "MessageId": orderCreatedEvent.MessageId},
-	)
-
-	return nil
-}
-
-func (m *mongoOrderProjection) onOrderCanceled(
-	ctx context.Context,
-	evt *cancelOrderDomainEventsV1.OrderCanceledV1,
-) error {
-	ctx, span := m.tracer.Start(ctx, "mongoOrderProjection.onOrderCanceled")
-	span.SetAttributes(attribute.Object("Event", evt))
-	span.SetAttributes(attribute2.String("OrderId", evt.OrderId.String()))
-	defer span.End()
-
-	orderRead, err := m.mongoOrderRepository.GetOrderByOrderId(ctx, evt.OrderId)
-	if err != nil {
-		return utils.TraceStatusFromSpan(
-			span,
-			errors.WrapIf(
-				err,
-				"[mongoOrderProjection_onOrderCanceled.GetOrderByOrderId] error in getting order by orderId",
-			),
-		)
-	}
-
-	if orderRead.Canceled {
-		m.logger.Infow(
-			fmt.Sprintf(
-				"[mongoOrderProjection.onOrderCanceled] order with id '%s' is already canceled",
-				evt.OrderId,
-			),
-			logger.Fields{"OrderId": evt.OrderId},
-		)
-		return nil
-	}
-
-	orderRead.Canceled = true
-	orderRead.CancelReason = evt.CancelReason
-
-	_, err = m.mongoOrderRepository.UpdateOrder(ctx, orderRead)
-	if err != nil {
-		return utils.TraceStatusFromSpan(
-			span,
-			errors.WrapIf(
-				err,
-				"[mongoOrderProjection_onOrderCanceled.UpdateOrder] error in updating order with mongoOrderRepository",
-			),
-		)
-	}
-
-	m.logger.Infow(
-		fmt.Sprintf(
-			"[mongoOrderProjection.onOrderCanceled] order with id '%s' canceled",
-			evt.OrderId,
-		),
-		logger.Fields{"OrderId": evt.OrderId},
 	)
 
 	return nil

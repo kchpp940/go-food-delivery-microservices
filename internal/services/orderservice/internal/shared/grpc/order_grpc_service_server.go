@@ -11,8 +11,6 @@ import (
 	utils2 "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing/utils"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
-	cancelOrderCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/cancelling_order/v1/commands"
-	cancelOrderDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/cancelling_order/v1/dtos"
 	createOrderCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/commands"
 	createOrderDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
 	getOrderByIdDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/dtos"
@@ -179,67 +177,6 @@ func (o OrderGrpcServiceServer) SubmitOrder(
 	req *grpcOrderService.SubmitOrderReq,
 ) (*grpcOrderService.SubmitOrderRes, error) {
 	return nil, nil
-}
-
-func (o OrderGrpcServiceServer) CancelOrder(
-	ctx context.Context,
-	req *grpcOrderService.CancelOrderReq,
-) (*grpcOrderService.CancelOrderRes, error) {
-	span := trace.SpanFromContext(ctx)
-	span.SetAttributes(attribute2.Object("Request", req))
-
-	orderIdUUID, err := uuid.FromString(req.OrderId)
-	if err != nil {
-		badRequestErr := customErrors.NewBadRequestErrorWrap(
-			err,
-			"[OrderGrpcServiceServer_CancelOrder.uuid.FromString] error in converting uuid",
-		)
-		o.logger.Errorf(
-			fmt.Sprintf(
-				"[OrderGrpcServiceServer_CancelOrder.uuid.FromString] err: %v",
-				badRequestErr,
-			),
-		)
-		return nil, badRequestErr
-	}
-
-	command, err := cancelOrderCommandV1.NewCancelOrder(orderIdUUID, req.CancelReason)
-	if err != nil {
-		validationErr := customErrors.NewValidationErrorWrap(
-			err,
-			"[OrderGrpcServiceServer_CancelOrder.StructCtx] command validation failed",
-		)
-		o.logger.Errorf(
-			fmt.Sprintf("[OrderGrpcServiceServer_CancelOrder.StructCtx] err: %v", validationErr),
-		)
-		return nil, validationErr
-	}
-
-	result, err := mediatr.Send[*cancelOrderCommandV1.CancelOrder, *cancelOrderDtosV1.CancelOrderResponseDto](
-		ctx,
-		command,
-	)
-	if err != nil {
-		err = errors.WithMessage(
-			err,
-			"[OrderGrpcServiceServer_CancelOrder.Send] error in sending CancelOrder",
-		)
-		o.logger.Errorw(
-			fmt.Sprintf(
-				"[OrderGrpcServiceServer_CancelOrder.Send] id: {%s}, err: %v",
-				command.OrderId,
-				err,
-			),
-			logger.Fields{"Id": command.OrderId},
-		)
-		return nil, err
-	}
-
-	return &grpcOrderService.CancelOrderRes{
-		OrderId:      result.OrderId.String(),
-		Canceled:     result.Canceled,
-		CancelReason: result.CancelReason,
-	}, nil
 }
 
 func (o OrderGrpcServiceServer) UpdateShoppingCart(
