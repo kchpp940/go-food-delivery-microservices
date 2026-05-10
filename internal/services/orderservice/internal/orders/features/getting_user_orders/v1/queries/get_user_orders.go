@@ -11,6 +11,7 @@ import (
 
 type GetUserOrders struct {
 	*utils.ListQuery `validate:"required"`
+	AccountEmail     string    `validate:"required,email"`
 	Paid             bool      `validate:"-"`
 	Submitted        bool      `validate:"-"`
 	Completed        bool      `validate:"-"`
@@ -21,6 +22,7 @@ type GetUserOrders struct {
 
 func NewGetUserOrders(
 	listQuery *utils.ListQuery,
+	accountEmail string,
 	paid bool,
 	submitted bool,
 	completed bool,
@@ -30,6 +32,7 @@ func NewGetUserOrders(
 ) (*GetUserOrders, error) {
 	query := &GetUserOrders{
 		ListQuery:     listQuery,
+		AccountEmail:  accountEmail,
 		Paid:          paid,
 		Submitted:     submitted,
 		Completed:     completed,
@@ -45,10 +48,10 @@ func NewGetUserOrders(
 	return query, nil
 }
 
-func (q *GetUserOrders) ToUserOrdersQueryParams(accountEmail string) *params.UserOrdersQueryParams {
+func (q *GetUserOrders) ToUserOrdersQueryParams() *params.UserOrdersQueryParams {
 	return params.NewUserOrdersQueryParams(
 		q.ListQuery,
-		accountEmail,
+		q.AccountEmail,
 		q.Paid,
 		q.Submitted,
 		q.Completed,

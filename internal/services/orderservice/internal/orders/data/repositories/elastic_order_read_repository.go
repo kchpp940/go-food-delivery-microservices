@@ -3,7 +3,6 @@ package repositories
 import (
 	"context"
 
-	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
@@ -14,8 +13,6 @@ import (
 	"github.com/elastic/go-elasticsearch/v8"
 	uuid "github.com/satori/go.uuid"
 )
-
-var errUnsupported = customErrors.NewApplicationError("elasticsearch repository not implemented")
 
 type elasticOrderReadRepository struct {
 	log           logger.Logger
@@ -35,14 +32,16 @@ func (e elasticOrderReadRepository) GetAllOrders(
 	ctx context.Context,
 	listQuery *utils.ListQuery,
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) GetUserOrders(
 	ctx context.Context,
 	params *params.UserOrdersQueryParams,
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) SearchOrders(
@@ -50,37 +49,43 @@ func (e elasticOrderReadRepository) SearchOrders(
 	searchText string,
 	listQuery *utils.ListQuery,
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) GetOrderById(
 	ctx context.Context,
 	uuid uuid.UUID,
 ) (*read_models.OrderReadModel, error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) GetOrderByOrderId(
 	ctx context.Context,
 	uuid uuid.UUID,
 ) (*read_models.OrderReadModel, error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) CreateOrder(
 	ctx context.Context,
 	order *read_models.OrderReadModel,
 ) (*read_models.OrderReadModel, error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) UpdateOrder(
 	ctx context.Context,
 	order *read_models.OrderReadModel,
 ) (*read_models.OrderReadModel, error) {
-	return nil, errUnsupported
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) DeleteOrderByID(ctx context.Context, uuid uuid.UUID) error {
-	return errUnsupported
+	// TODO implement me
+	panic("implement me")
 }

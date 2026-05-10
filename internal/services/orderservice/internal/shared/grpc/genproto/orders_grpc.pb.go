@@ -27,6 +27,7 @@ type OrdersServiceClient interface {
 	UpdateShoppingCart(ctx context.Context, in *UpdateShoppingCartReq, opts ...grpc.CallOption) (*UpdateShoppingCartRes, error)
 	GetOrderByID(ctx context.Context, in *GetOrderByIDReq, opts ...grpc.CallOption) (*GetOrderByIDRes, error)
 	GetOrders(ctx context.Context, in *GetOrdersReq, opts ...grpc.CallOption) (*GetOrdersRes, error)
+	GetUserOrders(ctx context.Context, in *GetUserOrdersReq, opts ...grpc.CallOption) (*GetUserOrdersRes, error)
 	AcceptOrder(ctx context.Context, in *AcceptOrderReq, opts ...grpc.CallOption) (*AcceptOrderRes, error)
 	StartDelivery(ctx context.Context, in *StartDeliveryReq, opts ...grpc.CallOption) (*StartDeliveryRes, error)
 	DeliverOrder(ctx context.Context, in *DeliverOrderReq, opts ...grpc.CallOption) (*DeliverOrderRes, error)
@@ -85,6 +86,15 @@ func (c *ordersServiceClient) GetOrders(ctx context.Context, in *GetOrdersReq, o
 	return out, nil
 }
 
+func (c *ordersServiceClient) GetUserOrders(ctx context.Context, in *GetUserOrdersReq, opts ...grpc.CallOption) (*GetUserOrdersRes, error) {
+	out := new(GetUserOrdersRes)
+	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/GetUserOrders", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *ordersServiceClient) AcceptOrder(ctx context.Context, in *AcceptOrderReq, opts ...grpc.CallOption) (*AcceptOrderRes, error) {
 	out := new(AcceptOrderRes)
 	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/AcceptOrder", in, out, opts...)
@@ -121,6 +131,7 @@ type OrdersServiceServer interface {
 	UpdateShoppingCart(context.Context, *UpdateShoppingCartReq) (*UpdateShoppingCartRes, error)
 	GetOrderByID(context.Context, *GetOrderByIDReq) (*GetOrderByIDRes, error)
 	GetOrders(context.Context, *GetOrdersReq) (*GetOrdersRes, error)
+	GetUserOrders(context.Context, *GetUserOrdersReq) (*GetUserOrdersRes, error)
 	AcceptOrder(context.Context, *AcceptOrderReq) (*AcceptOrderRes, error)
 	StartDelivery(context.Context, *StartDeliveryReq) (*StartDeliveryRes, error)
 	DeliverOrder(context.Context, *DeliverOrderReq) (*DeliverOrderRes, error)
@@ -144,6 +155,9 @@ func (UnimplementedOrdersServiceServer) GetOrderByID(context.Context, *GetOrderB
 }
 func (UnimplementedOrdersServiceServer) GetOrders(context.Context, *GetOrdersReq) (*GetOrdersRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetOrders not implemented")
+}
+func (UnimplementedOrdersServiceServer) GetUserOrders(context.Context, *GetUserOrdersReq) (*GetUserOrdersRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserOrders not implemented")
 }
 func (UnimplementedOrdersServiceServer) AcceptOrder(context.Context, *AcceptOrderReq) (*AcceptOrderRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AcceptOrder not implemented")
@@ -256,6 +270,24 @@ func _OrdersService_GetOrders_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrdersService_GetUserOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserOrdersReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrdersServiceServer).GetUserOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/orders_service.OrdersService/GetUserOrders",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrdersServiceServer).GetUserOrders(ctx, req.(*GetUserOrdersReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrdersService_AcceptOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AcceptOrderReq)
 	if err := dec(in); err != nil {
@@ -336,6 +368,10 @@ var OrdersService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetOrders",
 			Handler:    _OrdersService_GetOrders_Handler,
+		},
+		{
+			MethodName: "GetUserOrders",
+			Handler:    _OrdersService_GetUserOrders_Handler,
 		},
 		{
 			MethodName: "AcceptOrder",

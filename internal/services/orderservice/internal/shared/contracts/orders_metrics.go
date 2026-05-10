@@ -8,13 +8,14 @@ type OrdersMetrics struct {
 	SuccessGrpcRequests metric.Float64Counter
 	ErrorGrpcRequests   metric.Float64Counter
 
-	CreateOrderGrpcRequests  metric.Float64Counter
-	UpdateOrderGrpcRequests  metric.Float64Counter
-	PayOrderGrpcRequests     metric.Float64Counter
-	SubmitOrderGrpcRequests  metric.Float64Counter
-	GetOrderByIdGrpcRequests metric.Float64Counter
-	GetOrdersGrpcRequests    metric.Float64Counter
-	SearchOrderGrpcRequests  metric.Float64Counter
+	CreateOrderGrpcRequests       metric.Float64Counter
+	UpdateOrderGrpcRequests       metric.Float64Counter
+	PayOrderGrpcRequests          metric.Float64Counter
+	SubmitOrderGrpcRequests       metric.Float64Counter
+	GetOrderByIdGrpcRequests      metric.Float64Counter
+	GetOrdersGrpcRequests         metric.Float64Counter
+	SearchOrderGrpcRequests       metric.Float64Counter
+	UpdateShoppingCartGrpcRequests metric.Float64Counter
 
 	SuccessHttpRequests metric.Float64Counter
 	ErrorHttpRequests   metric.Float64Counter

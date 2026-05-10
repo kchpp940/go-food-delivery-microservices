@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/auth"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/core/web/route"
 	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/params"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_user_orders/v1/dtos"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_user_orders/v1/queries"
-	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/auth"
 
 	"emperror.dev/errors"
 	"github.com/labstack/echo/v4"
@@ -26,13 +26,13 @@ func NewGetUserOrdersEndpoint(params params.OrderRouteParams) route.Endpoint {
 }
 
 func (ep *getUserOrdersEndpoint) MapEndpoint() {
-	ep.OrdersGroup.GET("/history", ep.handler(), auth.AuthContextMiddleware())
+	ep.OrdersGroup.GET("/user", ep.handler())
 }
 
 // GetUserOrders
 // @Tags Orders
-// @Summary Get current user orders history
-// @Description Get current user orders history with optional filters (user identity from auth context)
+// @Summary Get user orders
+// @Description Get current user orders with optional filters
 // @Accept json
 // @Produce json
 // @Param paid query boolean false "Paid status filter"
@@ -43,12 +43,18 @@ func (ep *getUserOrdersEndpoint) MapEndpoint() {
 // @Param createdAtTo query string false "Created at to (RFC3339 format)"
 // @Param page query int false "Page number"
 // @Param size query int false "Page size"
+// @Param orderBy query string false "Order by field (e.g. -createdAt for descending)"
 // @Success 200 {object} dtos.GetUserOrdersResponseDto
-// @Router /api/v1/orders/history [get]
+// @Router /api/v1/orders/user [get]
 func (ep *getUserOrdersEndpoint) handler() echo.HandlerFunc {
 	return func(c echo.Context) error {
 		ctx := c.Request().Context()
 		ep.OrdersMetrics.GetOrdersHttpRequests.Add(ctx, 1)
+
+		accountEmail, err := auth.GetUserEmailFromContext(ctx)
+		if err != nil {
+			return err
+		}
 
 		listQuery, err := utils.GetListQueryFromCtx(c)
 		if err != nil {
@@ -86,6 +92,7 @@ func (ep *getUserOrdersEndpoint) handler() echo.HandlerFunc {
 
 		query, err := queries.NewGetUserOrders(
 			request.ListQuery,
+			accountEmail,
 			request.Paid,
 			request.Submitted,
 			request.Completed,

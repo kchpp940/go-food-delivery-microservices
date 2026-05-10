@@ -10,7 +10,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_user_orders/v1/dtos"
-	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/auth"
 )
 
 type GetUserOrdersHandler struct {
@@ -35,12 +34,7 @@ func (h *GetUserOrdersHandler) Handle(
 	ctx context.Context,
 	query *GetUserOrders,
 ) (*dtos.GetUserOrdersResponseDto, error) {
-	identity, err := auth.UserIdentityFromContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	queryParams := query.ToUserOrdersQueryParams(identity.AccountEmail)
+	queryParams := query.ToUserOrdersQueryParams()
 
 	orders, err := h.mongoOrderReadRepository.GetUserOrders(ctx, queryParams)
 	if err != nil {
@@ -60,7 +54,7 @@ func (h *GetUserOrdersHandler) Handle(
 
 	h.log.Infow(
 		"[GetUserOrdersHandler.Handle] user orders fetched",
-		logger.Fields{"AccountEmail": identity.AccountEmail, "Count": listResultDto.TotalItems},
+		logger.Fields{"AccountEmail": query.AccountEmail, "Count": listResultDto.TotalItems},
 	)
 
 	return &dtos.GetUserOrdersResponseDto{Orders: listResultDto}, nil

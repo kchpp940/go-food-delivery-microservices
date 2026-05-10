@@ -131,60 +131,20 @@ func (m mongoOrderReadRepository) GetUserOrders(
 		listQuery = utils.NewListQuery(10, 1)
 	}
 
-	count, err := collection.CountDocuments(ctx, filter)
+	if listQuery.OrderBy == "" {
+		listQuery.OrderBy = "-createdAt"
+	}
+
+	result, err := m.paginateWithSort(ctx, listQuery, collection, filter)
 	if err != nil {
 		return nil, utils2.TraceStatusFromContext(
 			ctx,
 			errors.WrapIf(
 				err,
-				"[mongoOrderReadRepository_GetUserOrders.CountDocuments] error in counting documents",
+				"[mongoOrderReadRepository_GetUserOrders.paginateWithSort] error in the paginate",
 			),
 		)
 	}
-
-	limit := int64(listQuery.GetLimit())
-	skip := int64(listQuery.GetOffset())
-
-	findOptions := &options.FindOptions{
-		Limit: &limit,
-		Skip:  &skip,
-		Sort: bson.D{
-			{Key: "createdAt", Value: -1},
-			{Key: "_id", Value: -1},
-		},
-	}
-
-	cursor, err := collection.Find(ctx, filter, findOptions)
-	if err != nil {
-		return nil, utils2.TraceStatusFromContext(
-			ctx,
-			errors.WrapIf(
-				err,
-				"[mongoOrderReadRepository_GetUserOrders.Find] error in finding documents",
-			),
-		)
-	}
-
-	defer cursor.Close(ctx)
-
-	var items []*read_models.OrderReadModel
-	err = cursor.All(ctx, &items)
-	if err != nil {
-		return nil, utils2.TraceStatusFromContext(
-			ctx,
-			errors.WrapIf(
-				err,
-				"[mongoOrderReadRepository_GetUserOrders.All] error in decoding documents",
-			),
-		)
-	}
-
-	result := utils.NewListResult[*read_models.OrderReadModel](
-		items,
-		listQuery.GetSize(),
-		listQuery.GetPage(),
-		count,
-	)
 
 	m.log.Infow(
 		fmt.Sprintf(
@@ -197,6 +157,60 @@ func (m mongoOrderReadRepository) GetUserOrders(
 	span.SetAttributes(attribute.Object("OrdersResult", result))
 
 	return result, nil
+}
+
+func (m mongoOrderReadRepository) paginateWithSort(
+	ctx context.Context,
+	listQuery *utils.ListQuery,
+	collection *mongo.Collection,
+	filter interface{},
+) (*utils.ListResult[*read_models.OrderReadModel], error) {
+	if filter == nil {
+		filter = bson.D{}
+	}
+
+	count, err := collection.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, errors.WrapIf(err, "CountDocuments")
+	}
+
+	limit := int64(listQuery.GetLimit())
+	skip := int64(listQuery.GetOffset())
+
+	findOptions := &options.FindOptions{
+		Limit: &limit,
+		Skip:  &skip,
+	}
+
+	if listQuery.OrderBy != "" {
+		sortOrder := 1
+		sortField := listQuery.OrderBy
+		if len(sortField) > 0 && sortField[0] == '-' {
+			sortOrder = -1
+			sortField = sortField[1:]
+		}
+		findOptions.SetSort(bson.D{{Key: sortField, Value: sortOrder}})
+	}
+
+	cursor, err := collection.Find(ctx, filter, findOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	defer cursor.Close(ctx)
+
+	var items []*read_models.OrderReadModel
+	err = cursor.All(ctx, &items)
+	if err != nil {
+		return nil, err
+	}
+
+	return utils.NewListResult[*read_models.OrderReadModel](
+		items,
+		listQuery.GetSize(),
+		listQuery.GetPage(),
+		count,
+	), nil
 }
 
 func (m mongoOrderReadRepository) SearchOrders(

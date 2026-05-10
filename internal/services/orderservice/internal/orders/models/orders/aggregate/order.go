@@ -13,7 +13,9 @@ import (
 	typeMapper "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/reflection/typemapper"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
 	domainExceptions "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/exceptions/domain_exceptions"
+	acceptOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/accepting_order/v1/events/domain_events"
 	createOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/events/domain_events"
+	submitOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/submitting_order/v1/events/domain_events"
 	updateOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/updating_shopping_card/v1/events"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
 
@@ -109,15 +111,106 @@ func (o *Order) UpdateShoppingCard(shopItems []*value_objects.ShopItem) error {
 	return nil
 }
 
+func (o *Order) Submit() error {
+	event, err := submitOrderDomainEventsV1.NewSubmitOrderV1(o.Id())
+	if err != nil {
+		return err
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *Order) Accept() error {
+	event, err := acceptOrderDomainEventsV1.NewOrderAcceptedV1(o.Id(), time.Now())
+	if err != nil {
+		return err
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *Order) StartDelivery() error {
+	event, err := acceptOrderDomainEventsV1.NewDeliveryStartedV1(o.Id(), time.Now())
+	if err != nil {
+		return err
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *Order) Deliver() error {
+	event, err := acceptOrderDomainEventsV1.NewOrderDeliveredV1(o.Id(), time.Now())
+	if err != nil {
+		return err
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (o *Order) When(event domain.IDomainEvent) error {
 	switch evt := event.(type) {
 
 	case *createOrderDomainEventsV1.OrderCreatedV1:
 		return o.onOrderCreated(evt)
 
+	case *submitOrderDomainEventsV1.OrderSubmittedV1:
+		return o.onOrderSubmitted(evt)
+
+	case *acceptOrderDomainEventsV1.OrderAcceptedV1:
+		return o.onOrderAccepted(evt)
+
+	case *acceptOrderDomainEventsV1.DeliveryStartedV1:
+		return o.onDeliveryStarted(evt)
+
+	case *acceptOrderDomainEventsV1.OrderDeliveredV1:
+		return o.onOrderDelivered(evt)
+
 	default:
 		return errors.InvalidEventTypeError
 	}
+}
+
+func (o *Order) onOrderSubmitted(evt *submitOrderDomainEventsV1.OrderSubmittedV1) error {
+	o.submitted = true
+	o.updatedAt = time.Now()
+	return nil
+}
+
+func (o *Order) onOrderAccepted(evt *acceptOrderDomainEventsV1.OrderAcceptedV1) error {
+	o.updatedAt = evt.AcceptedAt
+	return nil
+}
+
+func (o *Order) onDeliveryStarted(evt *acceptOrderDomainEventsV1.DeliveryStartedV1) error {
+	o.updatedAt = evt.DeliveryStartedAt
+	return nil
+}
+
+func (o *Order) onOrderDelivered(evt *acceptOrderDomainEventsV1.OrderDeliveredV1) error {
+	o.completed = true
+	o.deliveredTime = evt.DeliveredAt
+	o.updatedAt = evt.DeliveredAt
+	return nil
 }
 
 func (o *Order) onOrderCreated(evt *createOrderDomainEventsV1.OrderCreatedV1) error {
