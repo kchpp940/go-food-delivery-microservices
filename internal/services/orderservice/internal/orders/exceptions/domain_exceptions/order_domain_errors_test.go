@@ -7,6 +7,7 @@ import (
 	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
 	errorUtils "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils/errorutils"
 
+	uuid "github.com/satori/go.uuid"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -17,8 +18,17 @@ func Test_Order_Shop_Items_Required_Error(t *testing.T) {
 }
 
 func Test_Order_Not_Found_Error(t *testing.T) {
-	err := NewOrderNotFoundError(1)
+	id := uuid.NewV4()
+	err := NewOrderNotFoundError(id)
 	assert.True(t, IsOrderNotFoundError(err))
+	assert.True(t, customErrors.IsNotFoundError(err))
+	fmt.Println(errorUtils.ErrorsWithStack(err))
+}
+
+func Test_Order_Not_Found_Error_With_Message(t *testing.T) {
+	err := NewOrderNotFoundErrorWithMessage("custom not found message")
+	assert.True(t, IsOrderNotFoundError(err))
+	assert.True(t, customErrors.IsNotFoundError(err))
 	fmt.Println(errorUtils.ErrorsWithStack(err))
 }
 
