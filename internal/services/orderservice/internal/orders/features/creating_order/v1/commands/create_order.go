@@ -43,11 +43,6 @@ func NewCreateOrder(
 }
 
 func (c CreateOrder) Validate() error {
-	shopItemRules := make([]*validation.FieldRules, len(c.ShopItems))
-	for i, item := range c.ShopItems {
-		shopItemRules[i] = validation.Field(&item.ProductId, validation.Required)
-	}
-
 	return validation.ValidateStruct(&c,
 		validation.Field(&c.OrderId, validation.Required),
 		validation.Field(&c.ShopItems, validation.Required),

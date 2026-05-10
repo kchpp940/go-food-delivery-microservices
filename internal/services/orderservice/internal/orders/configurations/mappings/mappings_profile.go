@@ -8,7 +8,7 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
 	grpcOrderService "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto"
-	uuid "github.com/satori/go.uuid"
+
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -108,7 +108,6 @@ func ConfigureOrdersMappings() error {
 	err = mapper.CreateCustomMap[*dtosV1.ShopItemDto, *value_objects.ShopItem](
 		func(src *dtosV1.ShopItemDto) *value_objects.ShopItem {
 			return value_objects.CreateNewShopItem(
-				src.ProductId,
 				src.Title,
 				src.Description,
 				src.Quantity,
@@ -136,7 +135,6 @@ func ConfigureOrdersMappings() error {
 	err = mapper.CreateCustomMap[*value_objects.ShopItem, *grpcOrderService.ShopItem](
 		func(src *value_objects.ShopItem) *grpcOrderService.ShopItem {
 			return &grpcOrderService.ShopItem{
-				ProductId:   src.ProductId().String(),
 				Title:       src.Title(),
 				Description: src.Description(),
 				Quantity:    src.Quantity(),
@@ -151,9 +149,7 @@ func ConfigureOrdersMappings() error {
 	// grpcOrderService.ShopItem -> value_objects.ShopItem
 	err = mapper.CreateCustomMap[*grpcOrderService.ShopItem, *value_objects.ShopItem](
 		func(src *grpcOrderService.ShopItem) *value_objects.ShopItem {
-			productId, _ := uuid.FromString(src.ProductId)
 			return value_objects.CreateNewShopItem(
-				productId,
 				src.Title,
 				src.Description,
 				src.Quantity,

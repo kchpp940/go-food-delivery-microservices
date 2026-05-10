@@ -3,14 +3,12 @@ package config
 import (
 	"strings"
 
-	grpcConfig "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/grpc/config"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/config"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/config/environment"
 )
 
 type Config struct {
-	AppOptions             AppOptions             `mapstructure:"appOptions"`
-	ProductsGrpcOptions    grpcConfig.GrpcOptions `mapstructure:"productsGrpcOptions"`
+	AppOptions AppOptions `mapstructure:"appOptions"`
 }
 
 func NewConfig(environment environment.Environment) (*Config, error) {

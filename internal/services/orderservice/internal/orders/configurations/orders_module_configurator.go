@@ -39,7 +39,6 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			orderRepository repositories.OrderMongoRepository,
 			orderAggregateStore store.AggregateStore[*aggregate.Order],
 			tracer tracing.AppTracer,
-			productClient contracts.ProductServiceClient,
 		) error {
 			// config Orders Mappings
 			err := mappings.ConfigureOrdersMappings()
@@ -48,7 +47,7 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			}
 
 			// config Orders Mediators
-			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer, productClient)
+			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer)
 			if err != nil {
 				return err
 			}

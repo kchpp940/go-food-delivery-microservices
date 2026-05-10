@@ -8,7 +8,6 @@ import (
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/core/cqrs"
 	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
-	gormPostgres "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/postgresgorm/helpers/gormextensions"
 	reflectionHelper "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/reflection/reflectionhelper"
 	typeMapper "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/reflection/typemapper"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
@@ -47,20 +46,40 @@ func (c *searchProductsHandler) Handle(
 ) (*dtos.SearchProductsResponseDto, error) {
 	dbQuery := c.prepareSearchDBQuery(query)
 
-	products, err := gormPostgres.Paginate[*datamodel.ProductDataModel, *models.Product](
-		ctx,
-		query.ListQuery,
-		dbQuery,
-	)
-	if err != nil {
+	var totalRows int64
+	if err := dbQuery.WithContext(ctx).Count(&totalRows).Error; err != nil {
+		return nil, customErrors.NewApplicationErrorWrap(
+			err,
+			"error in counting products",
+		)
+	}
+
+	orderBy := query.ListQuery.GetOrderBy()
+	if orderBy == "" {
+		orderBy = "id DESC"
+	}
+
+	var items []*models.Product
+	if err := dbQuery.WithContext(ctx).
+		Offset(query.ListQuery.GetOffset()).
+		Limit(query.ListQuery.GetLimit()).
+		Order(orderBy).
+		Find(&items).Error; err != nil {
 		return nil, customErrors.NewApplicationErrorWrap(
 			err,
 			"error in searching products in the repository",
 		)
 	}
 
+	listResult := utils.NewListResult(
+		items,
+		query.ListQuery.GetSize(),
+		query.ListQuery.GetPage(),
+		totalRows,
+	)
+
 	listResultDto, err := utils.ListResultToListResultDto[*dto.ProductDto](
-		products,
+		listResult,
 	)
 	if err != nil {
 		return nil, customErrors.NewApplicationErrorWrap(
@@ -81,17 +100,29 @@ func (c *searchProductsHandler) prepareSearchDBQuery(
 		typeMapper.GetGenericTypeByT[*datamodel.ProductDataModel](),
 	)
 
-	dbQuery := c.CatalogsDBContext.DB()
+	dbQuery := c.CatalogsDBContext.DB().Model(&datamodel.ProductDataModel{})
 
+	var stringFields []reflect.StructField
 	for _, field := range fields {
-		if field.Type.Kind() != reflect.String {
-			continue
+		if field.Type.Kind() == reflect.String {
+			stringFields = append(stringFields, field)
 		}
+	}
 
-		dbQuery = dbQuery.Or(
-			fmt.Sprintf("%s LIKE ?", strcase.ToSnake(field.Name)),
-			"%"+strings.ToLower(query.SearchText)+"%",
-		)
+	if len(stringFields) == 0 {
+		return dbQuery
+	}
+
+	firstField := stringFields[0]
+	firstCondition := fmt.Sprintf("%s LIKE ?", strcase.ToSnake(firstField.Name))
+	firstValue := "%" + strings.ToLower(query.SearchText) + "%"
+
+	dbQuery = dbQuery.Where(firstCondition, firstValue)
+
+	for _, field := range stringFields[1:] {
+		condition := fmt.Sprintf("%s LIKE ?", strcase.ToSnake(field.Name))
+		value := "%" + strings.ToLower(query.SearchText) + "%"
+		dbQuery = dbQuery.Or(condition, value)
 	}
 
 	return dbQuery

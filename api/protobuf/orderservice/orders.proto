@@ -8,11 +8,10 @@ import "google/protobuf/timestamp.proto";
 
 
 message ShopItem {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message Order {
@@ -51,11 +50,10 @@ message OrderReadModel {
 }
 
 message ShopItemReadModel {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message CreateOrderReq {

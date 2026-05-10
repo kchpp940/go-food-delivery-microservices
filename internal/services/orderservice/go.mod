@@ -2,7 +2,7 @@ module github.com/mehdihadeli/go-food-delivery-microservices/internal/services/o
 
 go 1.22
 
-// https://go.dev/tour/call-module-code
+// https://go.dev/doc/tutorial/call-module-code
 replace github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg => ../../pkg/
 
 require (
