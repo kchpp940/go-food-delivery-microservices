@@ -10,6 +10,7 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing/attribute"
 	utils2 "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing/utils"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/params"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
 
@@ -69,6 +70,127 @@ func (m mongoOrderReadRepository) GetAllOrders(
 
 	m.log.Infow(
 		"[mongoOrderReadRepository.GetAllOrders] orders loaded",
+		logger.Fields{"OrdersResult": result},
+	)
+
+	span.SetAttributes(attribute.Object("OrdersResult", result))
+
+	return result, nil
+}
+
+func (m mongoOrderReadRepository) GetUserOrders(
+	ctx context.Context,
+	queryParams *params.UserOrdersQueryParams,
+) (*utils.ListResult[*read_models.OrderReadModel], error) {
+	ctx, span := m.tracer.Start(ctx, "mongoOrderReadRepository.GetUserOrders")
+	defer span.End()
+
+	collection := m.mongoClient.Database(m.mongoOptions.Database).Collection(orderCollection)
+
+	filter := bson.D{{Key: "accountEmail", Value: queryParams.AccountEmail}}
+
+	statusFilter := bson.A{}
+	if queryParams.Paid {
+		statusFilter = append(statusFilter, bson.D{{Key: "paid", Value: true}})
+	}
+	if queryParams.Submitted {
+		statusFilter = append(statusFilter, bson.D{{Key: "submitted", Value: true}})
+	}
+	if queryParams.Completed {
+		statusFilter = append(statusFilter, bson.D{{Key: "completed", Value: true}})
+	}
+	if queryParams.Canceled {
+		statusFilter = append(statusFilter, bson.D{{Key: "canceled", Value: true}})
+	}
+
+	if len(statusFilter) > 0 {
+		filter = append(filter, bson.E{Key: "$or", Value: statusFilter})
+	}
+
+	if !queryParams.CreatedAtFrom.IsZero() || !queryParams.CreatedAtTo.IsZero() {
+		createdAtFilter := bson.D{}
+		if !queryParams.CreatedAtFrom.IsZero() {
+			createdAtFilter = append(createdAtFilter, bson.E{Key: "$gte", Value: queryParams.CreatedAtFrom})
+		}
+		if !queryParams.CreatedAtTo.IsZero() {
+			createdAtFilter = append(createdAtFilter, bson.E{Key: "$lte", Value: queryParams.CreatedAtTo})
+		}
+		filter = append(filter, bson.E{Key: "createdAt", Value: createdAtFilter})
+	}
+
+	span.SetAttributes(
+		attribute2.String("AccountEmail", queryParams.AccountEmail),
+		attribute2.Bool("Paid", queryParams.Paid),
+		attribute2.Bool("Submitted", queryParams.Submitted),
+		attribute2.Bool("Completed", queryParams.Completed),
+		attribute2.Bool("Canceled", queryParams.Canceled),
+	)
+
+	listQuery := queryParams.ListQuery
+	if listQuery == nil {
+		listQuery = utils.NewListQuery(10, 1)
+	}
+
+	count, err := collection.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, utils2.TraceStatusFromContext(
+			ctx,
+			errors.WrapIf(
+				err,
+				"[mongoOrderReadRepository_GetUserOrders.CountDocuments] error in counting documents",
+			),
+		)
+	}
+
+	limit := int64(listQuery.GetLimit())
+	skip := int64(listQuery.GetOffset())
+
+	findOptions := &options.FindOptions{
+		Limit: &limit,
+		Skip:  &skip,
+		Sort: bson.D{
+			{Key: "createdAt", Value: -1},
+			{Key: "_id", Value: -1},
+		},
+	}
+
+	cursor, err := collection.Find(ctx, filter, findOptions)
+	if err != nil {
+		return nil, utils2.TraceStatusFromContext(
+			ctx,
+			errors.WrapIf(
+				err,
+				"[mongoOrderReadRepository_GetUserOrders.Find] error in finding documents",
+			),
+		)
+	}
+
+	defer cursor.Close(ctx)
+
+	var items []*read_models.OrderReadModel
+	err = cursor.All(ctx, &items)
+	if err != nil {
+		return nil, utils2.TraceStatusFromContext(
+			ctx,
+			errors.WrapIf(
+				err,
+				"[mongoOrderReadRepository_GetUserOrders.All] error in decoding documents",
+			),
+		)
+	}
+
+	result := utils.NewListResult[*read_models.OrderReadModel](
+		items,
+		listQuery.GetSize(),
+		listQuery.GetPage(),
+		count,
+	)
+
+	m.log.Infow(
+		fmt.Sprintf(
+			"[mongoOrderReadRepository.GetUserOrders] orders loaded for user '%s'",
+			queryParams.AccountEmail,
+		),
 		logger.Fields{"OrdersResult": result},
 	)
 

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/params"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
 
 	uuid "github.com/satori/go.uuid"
@@ -13,6 +14,10 @@ type orderReadRepository interface {
 	GetAllOrders(
 		ctx context.Context,
 		listQuery *utils.ListQuery,
+	) (*utils.ListResult[*read_models.OrderReadModel], error)
+	GetUserOrders(
+		ctx context.Context,
+		params *params.UserOrdersQueryParams,
 	) (*utils.ListResult[*read_models.OrderReadModel], error)
 	SearchOrders(
 		ctx context.Context,
