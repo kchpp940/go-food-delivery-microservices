@@ -41,16 +41,35 @@ func (c *deleteProductHandler) Handle(
 	ctx context.Context,
 	command *DeleteProduct,
 ) (*mediatr.Unit, error) {
-	err := gormdbcontext.DeleteDataModelByID[*datamodels.ProductDataModel](ctx, c.CatalogsDBContext, command.ProductID)
-	if err != nil {
-		return nil, err
+	exists := gormdbcontext.Exists[*datamodels.ProductDataModel](ctx, c.CatalogsDBContext, command.ProductID)
+	if !exists {
+		c.Log.Infow(
+			fmt.Sprintf(
+				"product with id '%s' not found, publishing delete event anyway for idempotency",
+				command.ProductID,
+			),
+			logger.Fields{"Id": command.ProductID},
+		)
+	} else {
+		err := gormdbcontext.DeleteDataModelByID[*datamodels.ProductDataModel](ctx, c.CatalogsDBContext, command.ProductID)
+		if err != nil {
+			return nil, err
+		}
+
+		c.Log.Infow(
+			fmt.Sprintf(
+				"product with id '%s' deleted from database",
+				command.ProductID,
+			),
+			logger.Fields{"Id": command.ProductID},
+		)
 	}
 
 	productDeleted := integrationEvents.NewProductDeletedV1(
 		command.ProductID.String(),
 	)
 
-	if err = c.RabbitmqProducer.PublishMessage(ctx, productDeleted, nil); err != nil {
+	if err := c.RabbitmqProducer.PublishMessage(ctx, productDeleted, nil); err != nil {
 		return nil, customErrors.NewApplicationErrorWrap(
 			err,
 			"error in publishing 'ProductDeleted' message",
@@ -65,13 +84,5 @@ func (c *deleteProductHandler) Handle(
 		logger.Fields{"MessageId": productDeleted.MessageId},
 	)
 
-	c.Log.Infow(
-		fmt.Sprintf(
-			"product with id '%s' deleted",
-			command.ProductID,
-		),
-		logger.Fields{"Id": command.ProductID},
-	)
-
-	return &mediatr.Unit{}, err
+	return &mediatr.Unit{}, nil
 }

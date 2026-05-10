@@ -50,12 +50,43 @@ func (c *DeleteProductCommand) Handle(
 			),
 		)
 	}
+
 	if product == nil {
-		return nil, customErrors.NewNotFoundErrorWrap(
+		c.log.Infow(
+			fmt.Sprintf(
+				"product with productId %s not found, idempotent success, clearing productId cache",
+				command.ProductId,
+			),
+			logger.Fields{"ProductId": command.ProductId},
+		)
+		if err = c.redisRepository.DeleteProduct(ctx, command.ProductId.String()); err != nil {
+			return nil, customErrors.NewApplicationErrorWrap(
+				err,
+				fmt.Sprintf(
+					"error in deleting product cache with productId %s",
+					command.ProductId,
+				),
+			)
+		}
+		return &mediatr.Unit{}, nil
+	}
+
+	if err = c.redisRepository.DeleteProduct(ctx, product.Id); err != nil {
+		return nil, customErrors.NewApplicationErrorWrap(
 			err,
 			fmt.Sprintf(
-				"product with productId %s not found",
-				command.ProductId,
+				"error in deleting product cache with id %s",
+				product.Id,
+			),
+		)
+	}
+
+	if err = c.redisRepository.DeleteProduct(ctx, product.ProductId); err != nil {
+		return nil, customErrors.NewApplicationErrorWrap(
+			err,
+			fmt.Sprintf(
+				"error in deleting product cache with productId %s",
+				product.ProductId,
 			),
 		)
 	}
@@ -64,14 +95,6 @@ func (c *DeleteProductCommand) Handle(
 		return nil, customErrors.NewApplicationErrorWrap(
 			err,
 			"error in deleting product in the mongo repository",
-		)
-	}
-
-	err = c.redisRepository.DeleteProduct(ctx, product.Id)
-	if err != nil {
-		return nil, customErrors.NewApplicationErrorWrap(
-			err,
-			"error in deleting product in the redis repository",
 		)
 	}
 

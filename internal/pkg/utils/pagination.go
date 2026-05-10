@@ -15,7 +15,6 @@ import (
 const (
 	defaultSize = 10
 	defaultPage = 1
-	maxSize     = 100
 )
 
 type ListResult[T any] struct {
@@ -59,18 +58,18 @@ type ListQuery struct {
 }
 
 func NewListQuery(size int, page int) *ListQuery {
-	return &ListQuery{Size: normalizeSize(size), Page: normalizePage(page)}
+	return &ListQuery{Size: size, Page: page}
 }
 
 func NewListQueryFromQueryParams(size string, page string) *ListQuery {
 	p := &ListQuery{Size: defaultSize, Page: defaultPage}
 
-	if sizeNum, err := strconv.Atoi(size); err == nil {
-		p.Size = normalizeSize(sizeNum)
+	if sizeNum, err := strconv.Atoi(size); err == nil && sizeNum != 0 {
+		p.Page = sizeNum
 	}
 
-	if pageNum, err := strconv.Atoi(page); err == nil {
-		p.Page = normalizePage(pageNum)
+	if pageNum, err := strconv.Atoi(page); err == nil && pageNum != 0 {
+		p.Page = pageNum
 	}
 
 	return p
@@ -121,7 +120,7 @@ func (q *ListQuery) SetSize(sizeQuery string) error {
 	if err != nil {
 		return err
 	}
-	q.Size = normalizeSize(n)
+	q.Size = n
 
 	return nil
 }
@@ -136,7 +135,7 @@ func (q *ListQuery) SetPage(pageQuery string) error {
 	if err != nil {
 		return err
 	}
-	q.Page = normalizePage(n)
+	q.Page = n
 
 	return nil
 }
@@ -146,33 +145,17 @@ func (q *ListQuery) SetOrderBy(orderByQuery string) {
 	q.OrderBy = orderByQuery
 }
 
-func normalizeSize(size int) int {
-	if size <= 0 {
-		return defaultSize
-	}
-	if size > maxSize {
-		return maxSize
-	}
-	return size
-}
-
-func normalizePage(page int) int {
-	if page <= 0 {
-		return defaultPage
-	}
-	return page
-}
-
 // GetOffset Get offset
 func (q *ListQuery) GetOffset() int {
-	page := q.GetPage()
-	size := q.GetSize()
-	return (page - 1) * size
+	if q.Page == 0 {
+		return 0
+	}
+	return (q.Page - 1) * q.Size
 }
 
 // GetLimit Get limit
 func (q *ListQuery) GetLimit() int {
-	return q.GetSize()
+	return q.Size
 }
 
 // GetOrderBy Get OrderBy
@@ -182,12 +165,12 @@ func (q *ListQuery) GetOrderBy() string {
 
 // GetPage Get OrderBy
 func (q *ListQuery) GetPage() int {
-	return normalizePage(q.Page)
+	return q.Page
 }
 
 // GetSize Get OrderBy
 func (q *ListQuery) GetSize() int {
-	return normalizeSize(q.Size)
+	return q.Size
 }
 
 // GetQueryString get query string
