@@ -8,14 +8,10 @@ import "google/protobuf/timestamp.proto";
 
 
 message ShopItem {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
-  string ImageUrl = 6;
-  string ShopId = 7;
-  string ShopName = 8;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message Order {
@@ -54,14 +50,10 @@ message OrderReadModel {
 }
 
 message ShopItemReadModel {
-  string ProductId = 1;
-  string Title = 2;
-  string Description = 3;
-  uint64 Quantity = 4;
-  double Price = 5;
-  string ImageUrl = 6;
-  string ShopId = 7;
-  string ShopName = 8;
+  string Title = 1;
+  string Description = 2;
+  uint64 Quantity = 3;
+  double Price = 4;
 }
 
 message CreateOrderReq {
@@ -109,6 +101,36 @@ message GetOrdersRes {
   repeated OrderReadModel Orders = 2;
 }
 
+message AcceptOrderReq {
+  string OrderId = 1;
+  string RiderId = 2;
+}
+
+message AcceptOrderRes {
+  string OrderId = 1;
+  string Status = 2;
+}
+
+message StartDeliveryReq {
+  string OrderId = 1;
+  string RiderId = 2;
+}
+
+message StartDeliveryRes {
+  string OrderId = 1;
+  string Status = 2;
+}
+
+message DeliverOrderReq {
+  string OrderId = 1;
+  string RiderId = 2;
+}
+
+message DeliverOrderRes {
+  string OrderId = 1;
+  string Status = 2;
+}
+
 message Pagination {
   int64 TotalItems = 1;
   int32 TotalPages = 2;
@@ -123,4 +145,7 @@ service OrdersService {
   rpc UpdateShoppingCart(UpdateShoppingCartReq) returns (UpdateShoppingCartRes);
   rpc GetOrderByID(GetOrderByIDReq) returns (GetOrderByIDRes);
   rpc GetOrders(GetOrdersReq) returns (GetOrdersRes);
+  rpc AcceptOrder(AcceptOrderReq) returns (AcceptOrderRes);
+  rpc StartDelivery(StartDeliveryReq) returns (StartDeliveryRes);
+  rpc DeliverOrder(DeliverOrderReq) returns (DeliverOrderRes);
 }

@@ -3,6 +3,7 @@ package grpc
 import (
 	"context"
 	"fmt"
+	"time"
 
 	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
@@ -13,6 +14,8 @@ import (
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
 	createOrderCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/commands"
 	createOrderDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
+	deliveryCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/delivery/v1/commands"
+	deliveryDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/delivery/v1/dtos"
 	getOrderByIdDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/dtos"
 	getOrderByIdQueryV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/queries"
 	getOrdersDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_orders/v1/dtos"
@@ -221,4 +224,181 @@ func (o OrderGrpcServiceServer) GetOrders(
 	}
 
 	return ordersResponse, nil
+}
+
+func (o OrderGrpcServiceServer) AcceptOrder(
+	ctx context.Context,
+	req *grpcOrderService.AcceptOrderReq,
+) (*grpcOrderService.AcceptOrderRes, error) {
+	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute2.Object("Request", req))
+
+	orderIdUUID, err := uuid.FromString(req.OrderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_AcceptOrder.uuid.FromString] error in converting orderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_AcceptOrder.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	riderIdUUID, err := uuid.FromString(req.RiderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_AcceptOrder.uuid.FromString] error in converting riderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_AcceptOrder.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	command := deliveryCommandV1.NewAcceptOrder(orderIdUUID, riderIdUUID, time.Now())
+
+	result, err := mediatr.Send[*deliveryCommandV1.AcceptOrder, *deliveryDtosV1.DeliveryResponseDto](
+		ctx,
+		command,
+	)
+	if err != nil {
+		err = errors.WithMessage(
+			err,
+			"[OrderGrpcServiceServer_AcceptOrder.Send] error in sending AcceptOrder",
+		)
+		o.logger.Errorw(
+			fmt.Sprintf(
+				"[OrderGrpcServiceServer_AcceptOrder.Send] id: {%s}, err: %v",
+				command.OrderId,
+				err,
+			),
+			logger.Fields{"Id": command.OrderId},
+		)
+		return nil, err
+	}
+
+	return &grpcOrderService.AcceptOrderRes{
+		OrderId: result.OrderId.String(),
+		Status:  result.Status,
+	}, nil
+}
+
+func (o OrderGrpcServiceServer) StartDelivery(
+	ctx context.Context,
+	req *grpcOrderService.StartDeliveryReq,
+) (*grpcOrderService.StartDeliveryRes, error) {
+	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute2.Object("Request", req))
+
+	orderIdUUID, err := uuid.FromString(req.OrderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_StartDelivery.uuid.FromString] error in converting orderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_StartDelivery.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	riderIdUUID, err := uuid.FromString(req.RiderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_StartDelivery.uuid.FromString] error in converting riderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_StartDelivery.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	command := deliveryCommandV1.NewStartDelivery(orderIdUUID, riderIdUUID, time.Now())
+
+	result, err := mediatr.Send[*deliveryCommandV1.StartDelivery, *deliveryDtosV1.DeliveryResponseDto](
+		ctx,
+		command,
+	)
+	if err != nil {
+		err = errors.WithMessage(
+			err,
+			"[OrderGrpcServiceServer_StartDelivery.Send] error in sending StartDelivery",
+		)
+		o.logger.Errorw(
+			fmt.Sprintf(
+				"[OrderGrpcServiceServer_StartDelivery.Send] id: {%s}, err: %v",
+				command.OrderId,
+				err,
+			),
+			logger.Fields{"Id": command.OrderId},
+		)
+		return nil, err
+	}
+
+	return &grpcOrderService.StartDeliveryRes{
+		OrderId: result.OrderId.String(),
+		Status:  result.Status,
+	}, nil
+}
+
+func (o OrderGrpcServiceServer) DeliverOrder(
+	ctx context.Context,
+	req *grpcOrderService.DeliverOrderReq,
+) (*grpcOrderService.DeliverOrderRes, error) {
+	span := trace.SpanFromContext(ctx)
+	span.SetAttributes(attribute2.Object("Request", req))
+
+	orderIdUUID, err := uuid.FromString(req.OrderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_DeliverOrder.uuid.FromString] error in converting orderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_DeliverOrder.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	riderIdUUID, err := uuid.FromString(req.RiderId)
+	if err != nil {
+		badRequestErr := customErrors.NewBadRequestErrorWrap(
+			err,
+			"[OrderGrpcServiceServer_DeliverOrder.uuid.FromString] error in converting riderId",
+		)
+		o.logger.Errorf(
+			fmt.Sprintf("[OrderGrpcServiceServer_DeliverOrder.uuid.FromString] err: %v", badRequestErr),
+		)
+		return nil, badRequestErr
+	}
+
+	command := deliveryCommandV1.NewDeliverOrder(orderIdUUID, riderIdUUID, time.Now())
+
+	result, err := mediatr.Send[*deliveryCommandV1.DeliverOrder, *deliveryDtosV1.DeliveryResponseDto](
+		ctx,
+		command,
+	)
+	if err != nil {
+		err = errors.WithMessage(
+			err,
+			"[OrderGrpcServiceServer_DeliverOrder.Send] error in sending DeliverOrder",
+		)
+		o.logger.Errorw(
+			fmt.Sprintf(
+				"[OrderGrpcServiceServer_DeliverOrder.Send] id: {%s}, err: %v",
+				command.OrderId,
+				err,
+			),
+			logger.Fields{"Id": command.OrderId},
+		)
+		return nil, err
+	}
+
+	return &grpcOrderService.DeliverOrderRes{
+		OrderId: result.OrderId.String(),
+		Status:  result.Status,
+	}, nil
 }

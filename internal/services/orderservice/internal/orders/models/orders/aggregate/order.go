@@ -14,6 +14,7 @@ import (
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
 	domainExceptions "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/exceptions/domain_exceptions"
 	createOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/events/domain_events"
+	deliveryDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/delivery/v1/events/domain_events"
 	updateOrderDomainEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/updating_shopping_card/v1/events"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
 
@@ -36,6 +37,11 @@ type Order struct {
 	paymentId       uuid.UUID
 	createdAt       time.Time
 	updatedAt       time.Time
+	status          value_objects.OrderStatus
+	riderId         uuid.UUID
+	acceptedAt      time.Time
+	startedAt       time.Time
+	actualDeliveredAt time.Time
 }
 
 func (o *Order) NewEmptyAggregate() {
@@ -109,11 +115,131 @@ func (o *Order) UpdateShoppingCard(shopItems []*value_objects.ShopItem) error {
 	return nil
 }
 
+func (o *Order) SetPendingPickup(pendingAt time.Time) error {
+	if err := value_objects.ValidateStatusTransition(o.status, value_objects.OrderStatusPendingPick); err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_SetPendingPickup] invalid status transition",
+		)
+	}
+
+	event, err := deliveryDomainEventsV1.NewOrderPendingPickupV1(o.Id(), pendingAt)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_SetPendingPickup.NewOrderPendingPickupV1] error in creating event",
+		)
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_SetPendingPickup.Apply] error in applying event",
+		)
+	}
+
+	return nil
+}
+
+func (o *Order) Accept(riderId uuid.UUID, acceptedAt time.Time) error {
+	if err := value_objects.ValidateStatusTransition(o.status, value_objects.OrderStatusAccepted); err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Accept] invalid status transition",
+		)
+	}
+
+	event, err := deliveryDomainEventsV1.NewOrderAcceptedV1(o.Id(), riderId, acceptedAt)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Accept.NewOrderAcceptedV1] error in creating event",
+		)
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Accept.Apply] error in applying event",
+		)
+	}
+
+	return nil
+}
+
+func (o *Order) StartDelivery(riderId uuid.UUID, startedAt time.Time) error {
+	if err := value_objects.ValidateStatusTransition(o.status, value_objects.OrderStatusInDelivery); err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_StartDelivery] invalid status transition",
+		)
+	}
+
+	event, err := deliveryDomainEventsV1.NewOrderInDeliveryV1(o.Id(), riderId, startedAt)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_StartDelivery.NewOrderInDeliveryV1] error in creating event",
+		)
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_StartDelivery.Apply] error in applying event",
+		)
+	}
+
+	return nil
+}
+
+func (o *Order) Deliver(riderId uuid.UUID, deliveredAt time.Time) error {
+	if err := value_objects.ValidateStatusTransition(o.status, value_objects.OrderStatusDelivered); err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Deliver] invalid status transition",
+		)
+	}
+
+	event, err := deliveryDomainEventsV1.NewOrderDeliveredV1(o.Id(), riderId, deliveredAt)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Deliver.NewOrderDeliveredV1] error in creating event",
+		)
+	}
+
+	err = o.Apply(event, true)
+	if err != nil {
+		return customErrors.NewDomainErrorWrap(
+			err,
+			"[Order_Deliver.Apply] error in applying event",
+		)
+	}
+
+	return nil
+}
+
 func (o *Order) When(event domain.IDomainEvent) error {
 	switch evt := event.(type) {
 
 	case *createOrderDomainEventsV1.OrderCreatedV1:
 		return o.onOrderCreated(evt)
+
+	case *deliveryDomainEventsV1.OrderPendingPickupV1:
+		return o.onOrderPendingPickup(evt)
+
+	case *deliveryDomainEventsV1.OrderAcceptedV1:
+		return o.onOrderAccepted(evt)
+
+	case *deliveryDomainEventsV1.OrderInDeliveryV1:
+		return o.onOrderInDelivery(evt)
+
+	case *deliveryDomainEventsV1.OrderDeliveredV1:
+		return o.onOrderDelivered(evt)
 
 	default:
 		return errors.InvalidEventTypeError
@@ -131,8 +257,39 @@ func (o *Order) onOrderCreated(evt *createOrderDomainEventsV1.OrderCreatedV1) er
 	o.deliveryAddress = evt.DeliveryAddress
 	o.deliveredTime = evt.DeliveredTime
 	o.createdAt = evt.CreatedAt
-	o.SetId(evt.GetAggregateId()) // o.SetId(evt.Id)
+	o.status = value_objects.OrderStatusPendingPick
+	o.updatedAt = evt.CreatedAt
+	o.SetId(evt.GetAggregateId())
 
+	return nil
+}
+
+func (o *Order) onOrderPendingPickup(evt *deliveryDomainEventsV1.OrderPendingPickupV1) error {
+	o.status = value_objects.OrderStatusPendingPick
+	o.updatedAt = evt.PendingAt
+	return nil
+}
+
+func (o *Order) onOrderAccepted(evt *deliveryDomainEventsV1.OrderAcceptedV1) error {
+	o.status = value_objects.OrderStatusAccepted
+	o.riderId = evt.RiderId
+	o.acceptedAt = evt.AcceptedAt
+	o.updatedAt = evt.AcceptedAt
+	return nil
+}
+
+func (o *Order) onOrderInDelivery(evt *deliveryDomainEventsV1.OrderInDeliveryV1) error {
+	o.status = value_objects.OrderStatusInDelivery
+	o.startedAt = evt.StartedAt
+	o.updatedAt = evt.StartedAt
+	return nil
+}
+
+func (o *Order) onOrderDelivered(evt *deliveryDomainEventsV1.OrderDeliveredV1) error {
+	o.status = value_objects.OrderStatusDelivered
+	o.actualDeliveredAt = evt.DeliveredAt
+	o.completed = true
+	o.updatedAt = evt.DeliveredAt
 	return nil
 }
 
@@ -182,6 +339,30 @@ func (o *Order) Canceled() bool {
 
 func (o *Order) CancelReason() string {
 	return o.cancelReason
+}
+
+func (o *Order) Status() value_objects.OrderStatus {
+	return o.status
+}
+
+func (o *Order) RiderId() uuid.UUID {
+	return o.riderId
+}
+
+func (o *Order) AcceptedAt() time.Time {
+	return o.acceptedAt
+}
+
+func (o *Order) StartedAt() time.Time {
+	return o.startedAt
+}
+
+func (o *Order) ActualDeliveredAt() time.Time {
+	return o.actualDeliveredAt
+}
+
+func (o *Order) UpdatedAt() time.Time {
+	return o.updatedAt
 }
 
 func (o *Order) String() string {

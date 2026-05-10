@@ -56,10 +56,6 @@ func (ep *updateProductEndpoint) handler() echo.HandlerFunc {
 			request.Name,
 			request.Description,
 			request.Price,
-			request.IsAvailable,
-			request.ImageUrl,
-			request.ShopId,
-			request.ShopName,
 		)
 		if err != nil {
 			return err

@@ -12,9 +12,5 @@ type ProductCreatedV1 struct {
 	Name        string    `json:"name,omitempty"`
 	Description string    `json:"description,omitempty"`
 	Price       float64   `json:"price,omitempty"`
-	IsAvailable bool      `json:"isAvailable,omitempty"`
-	ImageUrl    string    `json:"imageUrl,omitempty"`
-	ShopId      string    `json:"shopId,omitempty"`
-	ShopName    string    `json:"shopName,omitempty"`
 	CreatedAt   time.Time `json:"createdAt"`
 }

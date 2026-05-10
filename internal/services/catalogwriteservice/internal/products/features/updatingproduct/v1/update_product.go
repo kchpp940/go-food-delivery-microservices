@@ -14,10 +14,6 @@ type UpdateProduct struct {
 	Name        string
 	Description string
 	Price       float64
-	IsAvailable bool
-	ImageUrl    string
-	ShopId      string
-	ShopName    string
 	UpdatedAt   time.Time
 }
 
@@ -26,20 +22,12 @@ func NewUpdateProduct(
 	name string,
 	description string,
 	price float64,
-	isAvailable bool,
-	imageUrl string,
-	shopId string,
-	shopName string,
 ) *UpdateProduct {
 	command := &UpdateProduct{
 		ProductID:   productID,
 		Name:        name,
 		Description: description,
 		Price:       price,
-		IsAvailable: isAvailable,
-		ImageUrl:    imageUrl,
-		ShopId:      shopId,
-		ShopName:    shopName,
 		UpdatedAt:   time.Now(),
 	}
 
@@ -51,12 +39,8 @@ func NewUpdateProductWithValidation(
 	name string,
 	description string,
 	price float64,
-	isAvailable bool,
-	imageUrl string,
-	shopId string,
-	shopName string,
 ) (*UpdateProduct, error) {
-	command := NewUpdateProduct(productID, name, description, price, isAvailable, imageUrl, shopId, shopName)
+	command := NewUpdateProduct(productID, name, description, price)
 	err := command.Validate()
 
 	return command, err

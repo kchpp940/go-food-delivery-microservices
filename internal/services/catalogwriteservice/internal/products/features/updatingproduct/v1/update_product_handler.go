@@ -65,10 +65,6 @@ func (c *updateProductHandler) Handle(
 	product.Name = command.Name
 	product.Price = command.Price
 	product.Description = command.Description
-	product.IsAvailable = command.IsAvailable
-	product.ImageUrl = command.ImageUrl
-	product.ShopId = command.ShopId
-	product.ShopName = command.ShopName
 	product.UpdatedAt = command.UpdatedAt
 
 	updatedProduct, err := gormdbcontext.UpdateModel[*datamodels.ProductDataModel, *models.Product](

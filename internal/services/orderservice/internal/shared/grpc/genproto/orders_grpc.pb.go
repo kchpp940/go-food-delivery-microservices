@@ -27,6 +27,9 @@ type OrdersServiceClient interface {
 	UpdateShoppingCart(ctx context.Context, in *UpdateShoppingCartReq, opts ...grpc.CallOption) (*UpdateShoppingCartRes, error)
 	GetOrderByID(ctx context.Context, in *GetOrderByIDReq, opts ...grpc.CallOption) (*GetOrderByIDRes, error)
 	GetOrders(ctx context.Context, in *GetOrdersReq, opts ...grpc.CallOption) (*GetOrdersRes, error)
+	AcceptOrder(ctx context.Context, in *AcceptOrderReq, opts ...grpc.CallOption) (*AcceptOrderRes, error)
+	StartDelivery(ctx context.Context, in *StartDeliveryReq, opts ...grpc.CallOption) (*StartDeliveryRes, error)
+	DeliverOrder(ctx context.Context, in *DeliverOrderReq, opts ...grpc.CallOption) (*DeliverOrderRes, error)
 }
 
 type ordersServiceClient struct {
@@ -82,6 +85,33 @@ func (c *ordersServiceClient) GetOrders(ctx context.Context, in *GetOrdersReq, o
 	return out, nil
 }
 
+func (c *ordersServiceClient) AcceptOrder(ctx context.Context, in *AcceptOrderReq, opts ...grpc.CallOption) (*AcceptOrderRes, error) {
+	out := new(AcceptOrderRes)
+	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/AcceptOrder", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ordersServiceClient) StartDelivery(ctx context.Context, in *StartDeliveryReq, opts ...grpc.CallOption) (*StartDeliveryRes, error) {
+	out := new(StartDeliveryRes)
+	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/StartDelivery", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ordersServiceClient) DeliverOrder(ctx context.Context, in *DeliverOrderReq, opts ...grpc.CallOption) (*DeliverOrderRes, error) {
+	out := new(DeliverOrderRes)
+	err := c.cc.Invoke(ctx, "/orders_service.OrdersService/DeliverOrder", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // OrdersServiceServer is the server API for OrdersService service.
 // All implementations should embed UnimplementedOrdersServiceServer
 // for forward compatibility
@@ -91,6 +121,9 @@ type OrdersServiceServer interface {
 	UpdateShoppingCart(context.Context, *UpdateShoppingCartReq) (*UpdateShoppingCartRes, error)
 	GetOrderByID(context.Context, *GetOrderByIDReq) (*GetOrderByIDRes, error)
 	GetOrders(context.Context, *GetOrdersReq) (*GetOrdersRes, error)
+	AcceptOrder(context.Context, *AcceptOrderReq) (*AcceptOrderRes, error)
+	StartDelivery(context.Context, *StartDeliveryReq) (*StartDeliveryRes, error)
+	DeliverOrder(context.Context, *DeliverOrderReq) (*DeliverOrderRes, error)
 }
 
 // UnimplementedOrdersServiceServer should be embedded to have forward compatible implementations.
@@ -111,6 +144,15 @@ func (UnimplementedOrdersServiceServer) GetOrderByID(context.Context, *GetOrderB
 }
 func (UnimplementedOrdersServiceServer) GetOrders(context.Context, *GetOrdersReq) (*GetOrdersRes, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetOrders not implemented")
+}
+func (UnimplementedOrdersServiceServer) AcceptOrder(context.Context, *AcceptOrderReq) (*AcceptOrderRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AcceptOrder not implemented")
+}
+func (UnimplementedOrdersServiceServer) StartDelivery(context.Context, *StartDeliveryReq) (*StartDeliveryRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StartDelivery not implemented")
+}
+func (UnimplementedOrdersServiceServer) DeliverOrder(context.Context, *DeliverOrderReq) (*DeliverOrderRes, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeliverOrder not implemented")
 }
 
 // UnsafeOrdersServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -214,6 +256,60 @@ func _OrdersService_GetOrders_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrdersService_AcceptOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AcceptOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrdersServiceServer).AcceptOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/orders_service.OrdersService/AcceptOrder",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrdersServiceServer).AcceptOrder(ctx, req.(*AcceptOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrdersService_StartDelivery_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartDeliveryReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrdersServiceServer).StartDelivery(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/orders_service.OrdersService/StartDelivery",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrdersServiceServer).StartDelivery(ctx, req.(*StartDeliveryReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrdersService_DeliverOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeliverOrderReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrdersServiceServer).DeliverOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/orders_service.OrdersService/DeliverOrder",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrdersServiceServer).DeliverOrder(ctx, req.(*DeliverOrderReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrdersService_ServiceDesc is the grpc.ServiceDesc for OrdersService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -240,6 +336,18 @@ var OrdersService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetOrders",
 			Handler:    _OrdersService_GetOrders_Handler,
+		},
+		{
+			MethodName: "AcceptOrder",
+			Handler:    _OrdersService_AcceptOrder_Handler,
+		},
+		{
+			MethodName: "StartDelivery",
+			Handler:    _OrdersService_StartDelivery_Handler,
+		},
+		{
+			MethodName: "DeliverOrder",
+			Handler:    _OrdersService_DeliverOrder_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

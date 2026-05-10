@@ -7,6 +7,7 @@ import (
 	echocontracts "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/customecho/contracts"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/data/repositories"
 	createOrderV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/endpoints"
+	deliveryV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/delivery/v1/endpoints"
 	getOrderByIdV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/endpoints"
 	getOrdersV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_orders/v1/endpoints"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/aggregate"
@@ -38,6 +39,9 @@ var Module = fx.Module(
 		route.AsRoute(createOrderV1.NewCreteOrderEndpoint, "order-routes"),
 		route.AsRoute(getOrderByIdV1.NewGetOrderByIdEndpoint, "order-routes"),
 		route.AsRoute(getOrdersV1.NewGetOrdersEndpoint, "order-routes"),
+		route.AsRoute(deliveryV1.NewAcceptOrderEndpoint, "order-routes"),
+		route.AsRoute(deliveryV1.NewStartDeliveryEndpoint, "order-routes"),
+		route.AsRoute(deliveryV1.NewDeliverOrderEndpoint, "order-routes"),
 	),
 
 	fx.Provide(
