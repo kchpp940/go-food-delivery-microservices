@@ -8,6 +8,7 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/rabbitmq/consumer/configurations"
 	createProductExternalEventV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/creating_product/v1/events/integrationevents/externalevents"
 	deleteProductExternalEventV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/deleting_products/v1/events/integration_events/external_events"
+	updateAvailabilityExternalEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/update_product_availability/v1/events/integration_events/external_events"
 	updateProductExternalEventsV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/updating_products/v1/events/integration_events/external_events"
 
 	"github.com/go-playground/validator"
@@ -74,6 +75,21 @@ func ConfigProductsRabbitMQ(
 							logger,
 							validator,
 							tracer,
+						)
+					},
+				)
+			}).
+		AddConsumer(
+			updateAvailabilityExternalEventsV1.ProductAvailabilityUpdatedV1{},
+			func(builder configurations.RabbitMQConsumerConfigurationBuilder) {
+				builder.WithHandlers(
+					func(handlersBuilder consumer.ConsumerHandlerConfigurationBuilder) {
+						handlersBuilder.AddHandler(
+							updateAvailabilityExternalEventsV1.NewProductAvailabilityUpdatedConsumer(
+								logger,
+								validator,
+								tracer,
+							),
 						)
 					},
 				)

@@ -13,6 +13,7 @@ import (
 	getProductsQueryV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/getting_products/v1/queries"
 	searchProductsDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/searching_products/v1/dtos"
 	searchProductsQueryV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/searching_products/v1/queries"
+	updateAvailabilityCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/update_product_availability/v1/commands"
 	updateProductCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogreadservice/internal/products/features/updating_products/v1/commands"
 
 	"emperror.dev/errors"
@@ -51,6 +52,18 @@ func ConfigProductsMediator(
 
 	err = mediatr.RegisterRequestHandler[*updateProductCommandV1.UpdateProduct, *mediatr.Unit](
 		updateProductCommandV1.NewUpdateProductHandler(
+			logger,
+			mongoProductRepository,
+			cacheProductRepository,
+			tracer,
+		),
+	)
+	if err != nil {
+		return errors.WrapIf(err, "error while registering handlers in the mediator")
+	}
+
+	err = mediatr.RegisterRequestHandler[*updateAvailabilityCommandV1.UpdateProductAvailability, *mediatr.Unit](
+		updateAvailabilityCommandV1.NewUpdateProductAvailabilityHandler(
 			logger,
 			mongoProductRepository,
 			cacheProductRepository,

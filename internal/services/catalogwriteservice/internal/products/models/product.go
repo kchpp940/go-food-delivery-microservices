@@ -12,6 +12,7 @@ type Product struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }

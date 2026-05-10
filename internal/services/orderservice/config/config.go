@@ -5,6 +5,9 @@ import (
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/config"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/config/environment"
+	typeMapper "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/reflection/typemapper"
+
+	"github.com/iancoleman/strcase"
 )
 
 type Config struct {
@@ -31,4 +34,17 @@ func (cfg *AppOptions) GetMicroserviceNameUpper() string {
 
 func (cfg *AppOptions) GetMicroserviceName() string {
 	return cfg.ServiceName
+}
+
+var catalogGrpcOptionName = strcase.ToLowerCamel(typeMapper.GetGenericTypeNameByT[CatalogGrpcOptions]())
+
+type CatalogGrpcOptions struct {
+	Port        string `mapstructure:"port"        env:"CatalogTcpPort"`
+	Host        string `mapstructure:"host"        env:"CatalogHost"`
+	Development bool   `mapstructure:"development" env:"CatalogDevelopment"`
+	Name        string `mapstructure:"name"        env:"CatalogShortTypeName"`
+}
+
+func ProvideCatalogGrpcConfig(environment environment.Environment) (*CatalogGrpcOptions, error) {
+	return config.BindConfigKey[*CatalogGrpcOptions](catalogGrpcOptionName, environment)
 }

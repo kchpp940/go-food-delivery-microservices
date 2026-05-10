@@ -10,7 +10,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	dtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/dtos/v1"
-	domainExceptions "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/exceptions/domain_exceptions"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/getting_order_by_id/v1/dtos"
 )
 
@@ -60,10 +59,6 @@ func (q *GetOrderByIdHandler) Handle(
 				),
 			)
 		}
-	}
-
-	if order == nil {
-		return nil, domainExceptions.NewOrderNotFoundError(query.Id)
 	}
 
 	orderDto, err := mapper.Map[*dtosV1.OrderReadDto](order)

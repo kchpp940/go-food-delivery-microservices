@@ -49,6 +49,7 @@ func (c *productCreatedConsumer) Handle(
 		product.Name,
 		product.Description,
 		product.Price,
+		product.IsAvailable,
 		product.CreatedAt,
 	)
 	if err != nil {

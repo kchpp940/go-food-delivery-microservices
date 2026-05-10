@@ -11,6 +11,7 @@ type Product struct {
 	Name        string    `json:"name,omitempty"        bson:"name,omitempty"`
 	Description string    `json:"description,omitempty" bson:"description,omitempty"`
 	Price       float64   `json:"price,omitempty"       bson:"price,omitempty"`
+	IsAvailable bool      `json:"isAvailable,omitempty" bson:"isAvailable,omitempty"`
 	CreatedAt   time.Time `json:"createdAt,omitempty"   bson:"createdAt,omitempty"`
 	UpdatedAt   time.Time `json:"updatedAt,omitempty"   bson:"updatedAt,omitempty"`
 }
