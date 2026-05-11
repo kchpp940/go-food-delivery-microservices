@@ -36,14 +36,6 @@ func (e elasticOrderReadRepository) GetAllOrders(
 	panic("implement me")
 }
 
-func (e elasticOrderReadRepository) GetUserOrders(
-	ctx context.Context,
-	params *params.UserOrdersQueryParams,
-) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	// TODO implement me
-	panic("implement me")
-}
-
 func (e elasticOrderReadRepository) SearchOrders(
 	ctx context.Context,
 	searchText string,
@@ -81,6 +73,14 @@ func (e elasticOrderReadRepository) UpdateOrder(
 	ctx context.Context,
 	order *read_models.OrderReadModel,
 ) (*read_models.OrderReadModel, error) {
+	// TODO implement me
+	panic("implement me")
+}
+
+func (e elasticOrderReadRepository) GetUserOrders(
+	ctx context.Context,
+	queryParams *params.UserOrdersQueryParams,
+) (*utils.ListResult[*read_models.OrderReadModel], error) {
 	// TODO implement me
 	panic("implement me")
 }

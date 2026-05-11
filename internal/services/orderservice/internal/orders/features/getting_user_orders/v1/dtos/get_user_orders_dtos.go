@@ -9,12 +9,13 @@ import (
 
 type GetUserOrdersRequestDto struct {
 	*utils.ListQuery `query:"-"`
-	Paid          bool      `query:"paid" json:"paid"`
-	Submitted     bool      `query:"submitted" json:"submitted"`
-	Completed     bool      `query:"completed" json:"completed"`
-	Canceled      bool      `query:"canceled" json:"canceled"`
-	CreatedAtFrom time.Time `query:"createdAtFrom" json:"createdAtFrom"`
-	CreatedAtTo   time.Time `query:"createdAtTo" json:"createdAtTo"`
+	AccountEmail     string    `query:"accountEmail" json:"accountEmail" validate:"required,email"`
+	Paid             bool      `query:"paid" json:"paid"`
+	Submitted        bool      `query:"submitted" json:"submitted"`
+	Completed        bool      `query:"completed" json:"completed"`
+	Canceled         bool      `query:"canceled" json:"canceled"`
+	CreatedAtFrom    time.Time `query:"createdAtFrom" json:"createdAtFrom"`
+	CreatedAtTo      time.Time `query:"createdAtTo" json:"createdAtTo"`
 }
 
 type GetUserOrdersResponseDto struct {

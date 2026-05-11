@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package orders_service;
 
-option go_package = "./;orders_service";
+option go_package = "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto;orders_service";
 
 import "google/protobuf/timestamp.proto";
 
@@ -109,52 +109,10 @@ message Pagination {
   bool HasMore = 5;
 }
 
-message GetUserOrdersReq {
-  bool Paid = 1;
-  bool Submitted = 2;
-  bool Completed = 3;
-  bool Canceled = 4;
-  int32 Page = 5;
-  int32 Size = 6;
-}
-
-message GetUserOrdersRes {
-  Pagination Pagination = 1;
-  repeated OrderReadModel Orders = 2;
-}
-
-message AcceptOrderReq {
-  string OrderId = 1;
-}
-
-message AcceptOrderRes {
-  string OrderId = 1;
-}
-
-message StartDeliveryReq {
-  string OrderId = 1;
-}
-
-message StartDeliveryRes {
-  string OrderId = 1;
-}
-
-message DeliverOrderReq {
-  string OrderId = 1;
-}
-
-message DeliverOrderRes {
-  string OrderId = 1;
-}
-
 service OrdersService {
   rpc CreateOrder(CreateOrderReq) returns (CreateOrderRes);
   rpc SubmitOrder(SubmitOrderReq) returns (SubmitOrderRes);
   rpc UpdateShoppingCart(UpdateShoppingCartReq) returns (UpdateShoppingCartRes);
   rpc GetOrderByID(GetOrderByIDReq) returns (GetOrderByIDRes);
   rpc GetOrders(GetOrdersReq) returns (GetOrdersRes);
-  rpc GetUserOrders(GetUserOrdersReq) returns (GetUserOrdersRes);
-  rpc AcceptOrder(AcceptOrderReq) returns (AcceptOrderRes);
-  rpc StartDelivery(StartDeliveryReq) returns (StartDeliveryRes);
-  rpc DeliverOrder(DeliverOrderReq) returns (DeliverOrderRes);
 }

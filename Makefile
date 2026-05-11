@@ -2,46 +2,6 @@
 install-tools:
 	@./scripts/install-tools.sh
 
-# ==============================================================================
-# 统一启动入口 (Unified Startup)
-# ==============================================================================
-
-.PHONY: start
-start:
-	@./scripts/start-all.sh --full
-
-.PHONY: start-quick
-start-quick:
-	@./scripts/start-all.sh --quick
-
-.PHONY: start-services
-start-services:
-	@./scripts/start-all.sh --services
-
-.PHONY: stop
-stop:
-	@./scripts/start-all.sh --stop
-
-.PHONY: status
-status:
-	@./scripts/start-all.sh --info
-
-.PHONY: check-deps
-check-deps:
-	@./scripts/check-deps.sh
-
-.PHONY: start-infra
-start-infra:
-	@./scripts/start-infra.sh
-
-.PHONY: migrate
-migrate:
-	@./scripts/migrate-all.sh
-
-.PHONY: generate-proto
-generate-proto:
-	@./scripts/generate-proto.sh
-
 .PHONY: run-catalogs-write-service
 run-catalogs-write-service:
 	@./scripts/run.sh  catalogwriteservice

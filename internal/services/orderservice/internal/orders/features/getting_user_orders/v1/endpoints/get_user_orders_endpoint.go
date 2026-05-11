@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/auth"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/core/web/route"
 	customErrors "github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/http/httperrors/customerrors"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
@@ -32,9 +31,10 @@ func (ep *getUserOrdersEndpoint) MapEndpoint() {
 // GetUserOrders
 // @Tags Orders
 // @Summary Get user orders
-// @Description Get current user orders with optional filters
+// @Description Get user orders by account email with optional filters
 // @Accept json
 // @Produce json
+// @Param accountEmail query string true "Account Email"
 // @Param paid query boolean false "Paid status filter"
 // @Param submitted query boolean false "Submitted status filter"
 // @Param completed query boolean false "Completed status filter"
@@ -50,11 +50,6 @@ func (ep *getUserOrdersEndpoint) handler() echo.HandlerFunc {
 	return func(c echo.Context) error {
 		ctx := c.Request().Context()
 		ep.OrdersMetrics.GetOrdersHttpRequests.Add(ctx, 1)
-
-		accountEmail, err := auth.GetUserEmailFromContext(ctx)
-		if err != nil {
-			return err
-		}
 
 		listQuery, err := utils.GetListQueryFromCtx(c)
 		if err != nil {
@@ -92,7 +87,7 @@ func (ep *getUserOrdersEndpoint) handler() echo.HandlerFunc {
 
 		query, err := queries.NewGetUserOrders(
 			request.ListQuery,
-			accountEmail,
+			request.AccountEmail,
 			request.Paid,
 			request.Submitted,
 			request.Completed,

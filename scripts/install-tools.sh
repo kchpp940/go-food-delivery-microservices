@@ -34,8 +34,8 @@ go install honnef.co/go/tools/cmd/staticcheck@latest
 
 # https://dev.to/techschoolguru/how-to-define-a-protobuf-message-and-generate-go-code-4g4e
 # https://stackoverflow.com/questions/13616033/install-protocol-buffers-on-windows
-go install github.com/golang/protobuf/protoc-gen-go@latest
-go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.31.0
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2.0
 
 # migration tools
 go install github.com/pressly/goose/v3/cmd/goose@latest
