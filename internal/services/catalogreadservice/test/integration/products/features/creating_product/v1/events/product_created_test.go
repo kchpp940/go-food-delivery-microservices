@@ -3,8 +3,6 @@
 
 package events
 
-// https://github.com/smartystreets/goconvey/wiki
-
 import (
 	"context"
 	"testing"
@@ -24,28 +22,26 @@ import (
 )
 
 func TestProductCreatedConsumer(t *testing.T) {
-	// Setup and initialization code here.
 	integrationTestSharedFixture := integration.NewIntegrationTestSharedFixture(t)
-	// in test mode we set rabbitmq `AutoStart=false` in configuration in rabbitmqOptions, so we should run rabbitmq bus manually
 	integrationTestSharedFixture.Bus.Start(context.Background())
-	// wait for consumers ready to consume before publishing messages, preparation background workers takes a bit time (for preventing messages lost)
 	time.Sleep(1 * time.Second)
 
 	Convey("Product Created Feature", t, func() {
-		// will execute with each subtest
 		integrationTestSharedFixture.SetupTest()
 		ctx := context.Background()
 
-		// https://specflow.org/learn/gherkin/#learn-gherkin
-		// scenario
 		Convey("Consume ProductCreated event by consumer", func() {
 			fakeProduct := &externalEvents.ProductCreatedV1{
 				Message:     types.NewMessage(uuid.NewV4().String()),
 				ProductId:   uuid.NewV4().String(),
 				Name:        gofakeit.FirstName(),
 				Price:       gofakeit.Price(150, 6000),
-				CreatedAt:   time.Now(),
 				Description: gofakeit.EmojiDescription(),
+				IsAvailable: true,
+				ImageUrl:    gofakeit.URL(),
+				ShopId:      uuid.NewV4().String(),
+				ShopName:    gofakeit.Company(),
+				CreatedAt:   time.Now(),
 			}
 			hypothesis := messaging.ShouldConsume[*externalEvents.ProductCreatedV1](
 				ctx,
@@ -64,34 +60,33 @@ func TestProductCreatedConsumer(t *testing.T) {
 		})
 
 		Convey("Create product in mongo database when a ProductCreated event consumed", func() {
-			fakeProduct := &externalEvents.ProductCreatedV1{
-				Message:     types.NewMessage(uuid.NewV4().String()),
-				ProductId:   uuid.NewV4().String(),
-				Name:        gofakeit.FirstName(),
-				Price:       gofakeit.Price(150, 6000),
-				CreatedAt:   time.Now(),
-				Description: gofakeit.EmojiDescription(),
-			}
-
 			Convey("When a ProductCreated event consumed", func() {
-				err := integrationTestSharedFixture.Bus.PublishMessage(ctx, fakeProduct, nil)
+				pid := uuid.NewV4().String()
+				expectedName := gofakeit.Name()
+				expectedDescription := gofakeit.AdjectiveDescriptive()
+				expectedPrice := gofakeit.Price(150, 6000)
+				expectedIsAvailable := true
+				expectedImageUrl := gofakeit.URL()
+				expectedShopId := uuid.NewV4().String()
+				expectedShopName := gofakeit.Company()
+
+				productCreated := &externalEvents.ProductCreatedV1{
+					Message:     types.NewMessage(uuid.NewV4().String()),
+					ProductId:   pid,
+					CreatedAt:   time.Now(),
+					Name:        expectedName,
+					Price:       expectedPrice,
+					Description: expectedDescription,
+					IsAvailable: expectedIsAvailable,
+					ImageUrl:    expectedImageUrl,
+					ShopId:      expectedShopId,
+					ShopName:    expectedShopName,
+				}
+
+				err := integrationTestSharedFixture.Bus.PublishMessage(ctx, productCreated, nil)
 				So(err, ShouldBeNil)
 
-				Convey("It should store product in the mongo database", func() {
-					ctx := context.Background()
-					pid := uuid.NewV4().String()
-					productCreated := &externalEvents.ProductCreatedV1{
-						Message:     types.NewMessage(uuid.NewV4().String()),
-						ProductId:   pid,
-						CreatedAt:   time.Now(),
-						Name:        gofakeit.Name(),
-						Price:       gofakeit.Price(150, 6000),
-						Description: gofakeit.AdjectiveDescriptive(),
-					}
-
-					err := integrationTestSharedFixture.Bus.PublishMessage(ctx, productCreated, nil)
-					So(err, ShouldBeNil)
-
+				Convey("It should store product in the mongo database with all fields", func() {
 					var product *models.Product
 
 					err = testUtils.WaitUntilConditionMet(func() bool {
@@ -103,6 +98,40 @@ func TestProductCreatedConsumer(t *testing.T) {
 					So(err, ShouldBeNil)
 					So(product, ShouldNotBeNil)
 					So(product.ProductId, ShouldEqual, pid)
+					So(product.Name, ShouldEqual, expectedName)
+					So(product.Description, ShouldEqual, expectedDescription)
+					So(product.Price, ShouldEqual, expectedPrice)
+					So(product.IsAvailable, ShouldEqual, expectedIsAvailable)
+					So(product.ImageUrl, ShouldEqual, expectedImageUrl)
+					So(product.ShopId, ShouldEqual, expectedShopId)
+					So(product.ShopName, ShouldEqual, expectedShopName)
+				})
+
+				Convey("It should store product in redis cache with all fields", func() {
+					var product *models.Product
+					var cacheProduct *models.Product
+
+					err = testUtils.WaitUntilConditionMet(func() bool {
+						product, err = integrationTestSharedFixture.ProductRepository.GetProductByProductId(ctx, pid)
+						if err != nil || product == nil {
+							return false
+						}
+
+						cacheProduct, err = integrationTestSharedFixture.ProductCacheRepository.GetProductById(ctx, product.Id)
+						return err == nil && cacheProduct != nil
+					})
+
+					So(err, ShouldBeNil)
+					So(product, ShouldNotBeNil)
+					So(cacheProduct, ShouldNotBeNil)
+					So(cacheProduct.ProductId, ShouldEqual, pid)
+					So(cacheProduct.Name, ShouldEqual, expectedName)
+					So(cacheProduct.Description, ShouldEqual, expectedDescription)
+					So(cacheProduct.Price, ShouldEqual, expectedPrice)
+					So(cacheProduct.IsAvailable, ShouldEqual, expectedIsAvailable)
+					So(cacheProduct.ImageUrl, ShouldEqual, expectedImageUrl)
+					So(cacheProduct.ShopId, ShouldEqual, expectedShopId)
+					So(cacheProduct.ShopName, ShouldEqual, expectedShopName)
 				})
 			})
 		})

@@ -19,6 +19,10 @@ type CreateProduct struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
+	ImageUrl    string
+	ShopId      uuid.UUID
+	ShopName    string
 	CreatedAt   time.Time
 }
 
@@ -27,6 +31,7 @@ func NewCreateProduct(
 	name string,
 	description string,
 	price float64,
+	opts ...CreateProductOption,
 ) *CreateProduct {
 	command := &CreateProduct{
 		Command:     cqrs.NewCommandByT[CreateProduct](),
@@ -34,10 +39,41 @@ func NewCreateProduct(
 		Name:        name,
 		Description: description,
 		Price:       price,
+		IsAvailable: true,
 		CreatedAt:   time.Now(),
 	}
 
+	for _, opt := range opts {
+		opt(command)
+	}
+
 	return command
+}
+
+type CreateProductOption func(*CreateProduct)
+
+func WithIsAvailable(isAvailable bool) CreateProductOption {
+	return func(c *CreateProduct) {
+		c.IsAvailable = isAvailable
+	}
+}
+
+func WithImageUrl(imageUrl string) CreateProductOption {
+	return func(c *CreateProduct) {
+		c.ImageUrl = imageUrl
+	}
+}
+
+func WithShopId(shopId uuid.UUID) CreateProductOption {
+	return func(c *CreateProduct) {
+		c.ShopId = shopId
+	}
+}
+
+func WithShopName(shopName string) CreateProductOption {
+	return func(c *CreateProduct) {
+		c.ShopName = shopName
+	}
 }
 
 // NewCreateProductWithValidation Create a new product with inline validation - for defensive programming and ensuring validation even without using middleware
@@ -45,11 +81,15 @@ func NewCreateProductWithValidation(
 	name string,
 	description string,
 	price float64,
+	opts ...CreateProductOption,
 ) (*CreateProduct, error) {
-	command := NewCreateProduct(name, description, price)
+	command := NewCreateProduct(name, description, price, opts...)
 	err := command.Validate()
+	if err != nil {
+		return nil, err
+	}
 
-	return command, err
+	return command, nil
 }
 
 func (c *CreateProduct) isTxRequest() {

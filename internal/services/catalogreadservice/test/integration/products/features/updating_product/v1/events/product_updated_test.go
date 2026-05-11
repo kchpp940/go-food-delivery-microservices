@@ -22,21 +22,16 @@ import (
 )
 
 func TestProductUpdatedConsumer(t *testing.T) {
-	// Setup and initialization code here.
 	integrationTestSharedFixture := integration.NewIntegrationTestSharedFixture(
 		t,
 	)
-	// in test mode we set rabbitmq `AutoStart=false` in configuration in rabbitmqOptions, so we should run rabbitmq bus manually
 	integrationTestSharedFixture.Bus.Start(context.Background())
-	// wait for consumers ready to consume before publishing messages, preparation background workers takes a bit time (for preventing messages lost)
 	time.Sleep(1 * time.Second)
 
-	Convey("Product Created Feature", t, func() {
+	Convey("Product Updated Feature", t, func() {
 		ctx := context.Background()
 		integrationTestSharedFixture.SetupTest()
 
-		// https://specflow.org/learn/gherkin/#learn-gherkin
-		// scenario
 		Convey("Consume ProductUpdated event by consumer", func() {
 			hypothesis := messaging.ShouldConsume[*externalEvents.ProductUpdatedV1](
 				ctx,
@@ -50,6 +45,10 @@ func TestProductUpdatedConsumer(t *testing.T) {
 				Name:        gofakeit.Name(),
 				Price:       gofakeit.Price(100, 1000),
 				Description: gofakeit.EmojiDescription(),
+				IsAvailable: true,
+				ImageUrl:    gofakeit.URL(),
+				ShopId:      uuid.NewV4().String(),
+				ShopName:    gofakeit.Company(),
 				UpdatedAt:   time.Now(),
 			}
 
@@ -74,69 +73,99 @@ func TestProductUpdatedConsumer(t *testing.T) {
 			})
 		})
 
-		// https://specflow.org/learn/gherkin/#learn-gherkin
-		// scenario
 		Convey(
-			"Update product in mongo database when a ProductDeleted event consumed",
+			"Update product in mongo database when a ProductUpdated event consumed",
 			func() {
-				fakeUpdateProduct := &externalEvents.ProductUpdatedV1{
-					Message:     types.NewMessage(uuid.NewV4().String()),
-					ProductId:   integrationTestSharedFixture.Items[0].ProductId,
-					Name:        gofakeit.Name(),
-					Price:       gofakeit.Price(100, 1000),
-					Description: gofakeit.EmojiDescription(),
-					UpdatedAt:   time.Now(),
-				}
-
 				Convey("When a ProductUpdated event consumed", func() {
+					existingProduct := integrationTestSharedFixture.Items[0]
+					expectedName := gofakeit.Name()
+					expectedDescription := gofakeit.AdjectiveDescriptive()
+					expectedPrice := gofakeit.Price(150, 6000)
+					expectedIsAvailable := false
+					expectedImageUrl := gofakeit.URL()
+					expectedShopId := uuid.NewV4().String()
+					expectedShopName := gofakeit.Company()
+
+					productUpdated := &externalEvents.ProductUpdatedV1{
+						Message: types.NewMessage(
+							uuid.NewV4().String(),
+						),
+						ProductId:   existingProduct.ProductId,
+						Name:        expectedName,
+						Description: expectedDescription,
+						Price:       expectedPrice,
+						IsAvailable: expectedIsAvailable,
+						ImageUrl:    expectedImageUrl,
+						ShopId:      expectedShopId,
+						ShopName:    expectedShopName,
+						UpdatedAt:   time.Now(),
+					}
+
 					err := integrationTestSharedFixture.Bus.PublishMessage(
 						ctx,
-						fakeUpdateProduct,
+						productUpdated,
 						nil,
 					)
 					So(err, ShouldBeNil)
 
 					Convey(
-						"Then It should update product in the mongo database",
+						"Then It should update product in the mongo database with all fields",
 						func() {
-							ctx := context.Background()
-							productUpdated := &externalEvents.ProductUpdatedV1{
-								Message: types.NewMessage(
-									uuid.NewV4().String(),
-								),
-								ProductId:   integrationTestSharedFixture.Items[0].ProductId,
-								Name:        gofakeit.Name(),
-								Description: gofakeit.AdjectiveDescriptive(),
-								Price:       gofakeit.Price(150, 6000),
-								UpdatedAt:   time.Now(),
-							}
-
-							err := integrationTestSharedFixture.Bus.PublishMessage(
-								ctx,
-								productUpdated,
-								nil,
-							)
-							So(err, ShouldBeNil)
-
 							var product *models.Product
 
 							err = testUtils.WaitUntilConditionMet(func() bool {
 								product, err = integrationTestSharedFixture.ProductRepository.GetProductByProductId(
 									ctx,
-									integrationTestSharedFixture.Items[0].ProductId,
+									existingProduct.ProductId,
 								)
 
 								return product != nil &&
-									product.Name == productUpdated.Name
+									product.Name == expectedName
 							})
 
 							So(err, ShouldBeNil)
 							So(product, ShouldNotBeNil)
-							So(
-								productUpdated.ProductId,
-								ShouldEqual,
-								product.ProductId,
-							)
+							So(product.ProductId, ShouldEqual, existingProduct.ProductId)
+							So(product.Name, ShouldEqual, expectedName)
+							So(product.Description, ShouldEqual, expectedDescription)
+							So(product.Price, ShouldEqual, expectedPrice)
+							So(product.IsAvailable, ShouldEqual, expectedIsAvailable)
+							So(product.ImageUrl, ShouldEqual, expectedImageUrl)
+							So(product.ShopId, ShouldEqual, expectedShopId)
+							So(product.ShopName, ShouldEqual, expectedShopName)
+						},
+					)
+
+					Convey(
+						"Then It should update product in redis cache with all fields",
+						func() {
+							var product *models.Product
+							var cacheProduct *models.Product
+
+							err = testUtils.WaitUntilConditionMet(func() bool {
+								product, err = integrationTestSharedFixture.ProductRepository.GetProductByProductId(
+									ctx,
+									existingProduct.ProductId,
+								)
+								if err != nil || product == nil || product.Name != expectedName {
+									return false
+								}
+
+								cacheProduct, err = integrationTestSharedFixture.ProductCacheRepository.GetProductById(ctx, product.Id)
+								return err == nil && cacheProduct != nil && cacheProduct.Name == expectedName
+							})
+
+							So(err, ShouldBeNil)
+							So(product, ShouldNotBeNil)
+							So(cacheProduct, ShouldNotBeNil)
+							So(cacheProduct.ProductId, ShouldEqual, existingProduct.ProductId)
+							So(cacheProduct.Name, ShouldEqual, expectedName)
+							So(cacheProduct.Description, ShouldEqual, expectedDescription)
+							So(cacheProduct.Price, ShouldEqual, expectedPrice)
+							So(cacheProduct.IsAvailable, ShouldEqual, expectedIsAvailable)
+							So(cacheProduct.ImageUrl, ShouldEqual, expectedImageUrl)
+							So(cacheProduct.ShopId, ShouldEqual, expectedShopId)
+							So(cacheProduct.ShopName, ShouldEqual, expectedShopName)
 						},
 					)
 				})

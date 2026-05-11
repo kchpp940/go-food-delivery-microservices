@@ -46,6 +46,10 @@ func (c *createProductHandler) Handle(
 		Name:        command.Name,
 		Description: command.Description,
 		Price:       command.Price,
+		IsAvailable: command.IsAvailable,
+		ImageUrl:    command.ImageUrl,
+		ShopId:      command.ShopId,
+		ShopName:    command.ShopName,
 		CreatedAt:   command.CreatedAt,
 	}
 

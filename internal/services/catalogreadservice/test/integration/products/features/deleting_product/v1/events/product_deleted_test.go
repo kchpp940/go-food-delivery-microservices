@@ -21,26 +21,19 @@ import (
 )
 
 func TestProductDeleted(t *testing.T) {
-	// Setup and initialization code here.
 	integrationTestSharedFixture := integration.NewIntegrationTestSharedFixture(t)
-	// in test mode we set rabbitmq `AutoStart=false` in configuration in rabbitmqOptions, so we should run rabbitmq bus manually
 	integrationTestSharedFixture.Bus.Start(context.Background())
-	// wait for consumers ready to consume before publishing messages, preparation background workers takes a bit time (for preventing messages lost)
 	time.Sleep(1 * time.Second)
 
 	Convey("Product Deleted Feature", t, func() {
 		ctx := context.Background()
-		// will execute with each subtest
 		integrationTestSharedFixture.SetupTest()
 
-		// https://specflow.org/learn/gherkin/#learn-gherkin
-		// scenario
 		Convey("Consume ProductDeleted event by consumer", func() {
 			event := &externalEvents.ProductDeletedV1{
 				Message:   types.NewMessage(uuid.NewV4().String()),
 				ProductId: integrationTestSharedFixture.Items[0].ProductId,
 			}
-			// check for consuming `ProductDeletedV1` message with existing consumer
 			hypothesis := messaging.ShouldConsume[*externalEvents.ProductDeletedV1](
 				ctx,
 				integrationTestSharedFixture.Bus,
@@ -61,39 +54,33 @@ func TestProductDeleted(t *testing.T) {
 			})
 		})
 
-		// https://specflow.org/learn/gherkin/#learn-gherkin
-		// scenario
-		Convey("Delete product in mongo database when a ProductDeleted event consumed", func() {
-			event := &externalEvents.ProductDeletedV1{
-				Message:   types.NewMessage(uuid.NewV4().String()),
-				ProductId: integrationTestSharedFixture.Items[0].ProductId,
-			}
-
+		Convey("Delete product in mongo database and redis cache when a ProductDeleted event consumed", func() {
 			Convey("When a ProductDeleted event consumed", func() {
-				err := integrationTestSharedFixture.Bus.PublishMessage(
-					ctx,
-					event,
-					nil,
-				)
+				existingProduct := integrationTestSharedFixture.Items[0]
+				productId := existingProduct.ProductId
+
+				err := integrationTestSharedFixture.ProductCacheRepository.PutProduct(ctx, existingProduct.Id, existingProduct)
+				So(err, ShouldBeNil)
+
+				cachedProduct, err := integrationTestSharedFixture.ProductCacheRepository.GetProductById(ctx, existingProduct.Id)
+				So(err, ShouldBeNil)
+				So(cachedProduct, ShouldNotBeNil)
+
+				productDeleted := &externalEvents.ProductDeletedV1{
+					Message:   types.NewMessage(uuid.NewV4().String()),
+					ProductId: productId,
+				}
+
+				err = integrationTestSharedFixture.Bus.PublishMessage(ctx, productDeleted, nil)
 				So(err, ShouldBeNil)
 
 				Convey("It should delete product in the mongo database", func() {
-					ctx := context.Background()
-
-					productDeleted := &externalEvents.ProductDeletedV1{
-						Message:   types.NewMessage(uuid.NewV4().String()),
-						ProductId: integrationTestSharedFixture.Items[0].ProductId,
-					}
-
-					err := integrationTestSharedFixture.Bus.PublishMessage(ctx, productDeleted, nil)
-					So(err, ShouldBeNil)
-
 					var p *models.Product
 
 					So(testUtils.WaitUntilConditionMet(func() bool {
 						p, err = integrationTestSharedFixture.ProductRepository.GetProductByProductId(
 							ctx,
-							integrationTestSharedFixture.Items[0].ProductId,
+							productId,
 						)
 						So(err, ShouldBeNil)
 
@@ -101,6 +88,27 @@ func TestProductDeleted(t *testing.T) {
 					}), ShouldBeNil)
 
 					So(p, ShouldBeNil)
+				})
+
+				Convey("It should delete product in redis cache consistently", func() {
+					var p *models.Product
+					var cachedProductAfterDelete *models.Product
+
+					So(testUtils.WaitUntilConditionMet(func() bool {
+						p, err = integrationTestSharedFixture.ProductRepository.GetProductByProductId(
+							ctx,
+							productId,
+						)
+						So(err, ShouldBeNil)
+
+						cachedProductAfterDelete, err = integrationTestSharedFixture.ProductCacheRepository.GetProductById(ctx, existingProduct.Id)
+						So(err, ShouldBeNil)
+
+						return p == nil && cachedProductAfterDelete == nil
+					}), ShouldBeNil)
+
+					So(p, ShouldBeNil)
+					So(cachedProductAfterDelete, ShouldBeNil)
 				})
 			})
 		})
