@@ -4,7 +4,7 @@ import "google/protobuf/timestamp.proto";
 
 package products_service;
 
-option go_package = "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/catalogwriteservice/internal/shared/grpc/genproto;products_service";
+option go_package = "./;products_service";
 
 service ProductsService {
   rpc CreateProduct(CreateProductReq) returns (CreateProductRes);
@@ -17,22 +17,14 @@ message Product {
   string Name = 2;
   string Description = 3;
   double Price = 4;
-  bool IsAvailable = 5;
   google.protobuf.Timestamp CreatedAt = 6;
   google.protobuf.Timestamp UpdatedAt = 7;
-  string ImageUrl = 8;
-  string ShopId = 9;
-  string ShopName = 10;
 }
 
 message CreateProductReq {
   string Name = 1;
   string Description = 2;
   double Price = 3;
-  bool IsAvailable = 4;
-  string ImageUrl = 5;
-  string ShopId = 6;
-  string ShopName = 7;
 }
 
 message CreateProductRes {
@@ -44,10 +36,6 @@ message UpdateProductReq {
   string Name = 2;
   string Description = 3;
   double Price = 4;
-  bool IsAvailable = 5;
-  string ImageUrl = 6;
-  string ShopId = 7;
-  string ShopName = 8;
 }
 
 message UpdateProductRes {}

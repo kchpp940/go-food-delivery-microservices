@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package orders_service;
 
-option go_package = "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto;orders_service";
+option go_package = "./;orders_service";
 
 import "google/protobuf/timestamp.proto";
 
