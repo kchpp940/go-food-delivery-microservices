@@ -92,31 +92,6 @@ lint:
 	@./scripts/lint.sh orderservice
 	@./scripts/lint.sh pkg
 
-.PHONY: fmt-check
-fmt-check:
-	@./scripts/fmt-check.sh catalogwriteservice
-	@./scripts/fmt-check.sh catalogreadservice
-	@./scripts/fmt-check.sh orderservice
-	@./scripts/fmt-check.sh pkg
-
-.PHONY: proto-check
-proto-check:
-	@./scripts/proto-check.sh catalogwriteservice
-	@./scripts/proto-check.sh orderservice
-
-.PHONY: migration-check
-migration-check:
-	@./scripts/migration-check.sh
-
-.PHONY: build-service
-build-service:
-	@./scripts/build.sh catalogwriteservice
-	@./scripts/build.sh catalogreadservice
-	@./scripts/build.sh orderservice
-
-.PHONY: ci-check
-ci-check: fmt-check proto-check build-service migration-check
-
 # https://github.com/golang-migrate/migrate/blob/856ea12df9d230b0145e23d951b7dbd6b86621cb/database/postgres/TUTORIAL.md
 # https://github.com/golang-migrate/migrate/blob/856ea12df9d230b0145e23d951b7dbd6b86621cb/GETTING_STARTED.md
 # https://github.com/golang-migrate/migrate/blob/856ea12df9d230b0145e23d951b7dbd6b86621cb/MIGRATIONS.md

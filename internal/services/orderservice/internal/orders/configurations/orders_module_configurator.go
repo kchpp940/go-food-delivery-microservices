@@ -15,6 +15,7 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/contracts"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc"
 	ordersservice "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto"
+	products_service "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto/products"
 
 	"github.com/go-playground/validator"
 	googleGrpc "google.golang.org/grpc"
@@ -39,6 +40,7 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			orderRepository repositories.OrderMongoRepository,
 			orderAggregateStore store.AggregateStore[*aggregate.Order],
 			tracer tracing.AppTracer,
+			productsServiceClient products_service.ProductsServiceClient,
 		) error {
 			// config Orders Mappings
 			err := mappings.ConfigureOrdersMappings()
@@ -47,7 +49,7 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			}
 
 			// config Orders Mediators
-			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer)
+			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer, productsServiceClient)
 			if err != nil {
 				return err
 			}

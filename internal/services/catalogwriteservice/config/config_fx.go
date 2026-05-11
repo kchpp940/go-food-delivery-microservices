@@ -10,6 +10,6 @@ var Module = fx.Module("appconfigfx",
 	// - provide can have parameter and will resolve if registered
 	// - execute its func only if it requested
 	fx.Provide(
-		NewAppOptions,
+		NewConfig,
 	),
 )
