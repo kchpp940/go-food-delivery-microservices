@@ -12,7 +12,7 @@ import (
 )
 
 type RabbitmqOptions struct {
-	RabbitmqHostOptions *RabbitmqHostOptions `mapstructure:"rabbitmqHostOptions" validate:"required"`
+	RabbitmqHostOptions *RabbitmqHostOptions `mapstructure:"rabbitmqHostOptions"`
 	DeliveryMode        uint8
 	Persisted           bool
 	AppId               string
@@ -21,10 +21,10 @@ type RabbitmqOptions struct {
 }
 
 type RabbitmqHostOptions struct {
-	HostName    string    `mapstructure:"hostName"    validate:"required"`
+	HostName    string    `mapstructure:"hostName"`
 	VirtualHost string    `mapstructure:"virtualHost"`
-	Port        int       `mapstructure:"port"        validate:"required,gt=0"`
-	HttpPort    int       `mapstructure:"httpPort"    validate:"required,gt=0"`
+	Port        int       `mapstructure:"port"`
+	HttpPort    int       `mapstructure:"httpPort"`
 	UserName    string    `mapstructure:"userName"`
 	Password    string    `mapstructure:"password"`
 	RetryDelay  time.Time `mapstructure:"retryDelay"`

@@ -109,37 +109,10 @@ message Pagination {
   bool HasMore = 5;
 }
 
-message AcceptOrderReq {
-  string OrderId = 1;
-}
-
-message AcceptOrderRes {
-  string OrderId = 1;
-}
-
-message StartDeliveryReq {
-  string OrderId = 1;
-}
-
-message StartDeliveryRes {
-  string OrderId = 1;
-}
-
-message DeliverOrderReq {
-  string OrderId = 1;
-}
-
-message DeliverOrderRes {
-  string OrderId = 1;
-}
-
 service OrdersService {
   rpc CreateOrder(CreateOrderReq) returns (CreateOrderRes);
   rpc SubmitOrder(SubmitOrderReq) returns (SubmitOrderRes);
   rpc UpdateShoppingCart(UpdateShoppingCartReq) returns (UpdateShoppingCartRes);
   rpc GetOrderByID(GetOrderByIDReq) returns (GetOrderByIDRes);
   rpc GetOrders(GetOrdersReq) returns (GetOrdersRes);
-  rpc AcceptOrder(AcceptOrderReq) returns (AcceptOrderRes);
-  rpc StartDelivery(StartDeliveryReq) returns (StartDeliveryRes);
-  rpc DeliverOrder(DeliverOrderReq) returns (DeliverOrderRes);
 }

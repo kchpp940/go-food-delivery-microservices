@@ -54,6 +54,10 @@ proto:
 	@./scripts/proto.sh catalogwriteservice
 	@./scripts/proto.sh orderservice
 
+.PHONY: test-proto
+test-proto:
+	@./scripts/test_proto_generation.sh
+
 .PHONY: unit-test
 unit-test:
 	@./scripts/test.sh catalogreadservice unit

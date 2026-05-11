@@ -16,10 +16,10 @@ import (
 // https://developers.eventstore.com/server/v20.10/networking.html#http-configuration
 
 type EventStoreDbOptions struct {
-	Host    string `mapstructure:"host"    validate:"required"`
-	TcpPort int    `mapstructure:"tcpPort" validate:"required,gt=0"`
+	Host    string `mapstructure:"host"`
+	TcpPort int    `mapstructure:"tcpPort"`
 	// HTTP is the primary protocol for EventStoreDB. It is used in gRPC communication and HTTP APIs (management, gossip and diagnostics).
-	HttpPort     int           `mapstructure:"httpPort" validate:"required,gt=0"`
+	HttpPort     int           `mapstructure:"httpPort"`
 	Subscription *Subscription `mapstructure:"subscription"`
 }
 

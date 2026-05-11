@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
@@ -36,14 +37,6 @@ func (e elasticOrderReadRepository) GetAllOrders(
 	panic("implement me")
 }
 
-func (e elasticOrderReadRepository) GetUserOrders(
-	ctx context.Context,
-	params *params.UserOrdersQueryParams,
-) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	// TODO implement me
-	panic("implement me")
-}
-
 func (e elasticOrderReadRepository) SearchOrders(
 	ctx context.Context,
 	searchText string,
@@ -51,6 +44,13 @@ func (e elasticOrderReadRepository) SearchOrders(
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
 	// TODO implement me
 	panic("implement me")
+}
+
+func (e elasticOrderReadRepository) GetUserOrders(
+	ctx context.Context,
+	params *params.UserOrdersQueryParams,
+) (*utils.ListResult[*read_models.OrderReadModel], error) {
+	return nil, errors.New("GetUserOrders is not implemented in elasticOrderReadRepository")
 }
 
 func (e elasticOrderReadRepository) GetOrderById(
