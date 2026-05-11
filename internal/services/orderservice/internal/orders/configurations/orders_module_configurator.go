@@ -10,7 +10,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/configurations/mappings"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/configurations/mediatr"
-	clients "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/clients"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/aggregate"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/contracts"
@@ -40,7 +39,6 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			orderRepository repositories.OrderMongoRepository,
 			orderAggregateStore store.AggregateStore[*aggregate.Order],
 			tracer tracing.AppTracer,
-			productServiceClient clients.ProductServiceClient,
 		) error {
 			// config Orders Mappings
 			err := mappings.ConfigureOrdersMappings()
@@ -49,7 +47,7 @@ func (c *OrdersModuleConfigurator) ConfigureOrdersModule() {
 			}
 
 			// config Orders Mediators
-			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer, productServiceClient)
+			err = mediatr.ConfigOrdersMediator(logger, orderRepository, orderAggregateStore, tracer)
 			if err != nil {
 				return err
 			}

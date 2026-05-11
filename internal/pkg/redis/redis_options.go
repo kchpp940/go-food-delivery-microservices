@@ -11,8 +11,8 @@ import (
 var optionName = strcase.ToLowerCamel(typeMapper.GetGenericTypeNameByT[RedisOptions]())
 
 type RedisOptions struct {
-	Host          string `mapstructure:"host"`
-	Port          int    `mapstructure:"port"`
+	Host          string `mapstructure:"host"          validate:"required"`
+	Port          int    `mapstructure:"port"          validate:"required,gt=0"`
 	Password      string `mapstructure:"password"`
 	Database      int    `mapstructure:"database"`
 	PoolSize      int    `mapstructure:"poolSize"`

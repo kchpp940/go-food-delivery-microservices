@@ -9,11 +9,11 @@ import (
 )
 
 type MongoDbOptions struct {
-	Host          string `mapstructure:"host"`
-	Port          int    `mapstructure:"port"`
+	Host          string `mapstructure:"host"          validate:"required"`
+	Port          int    `mapstructure:"port"          validate:"required,gt=0"`
 	User          string `mapstructure:"user"`
 	Password      string `mapstructure:"password"`
-	Database      string `mapstructure:"database"`
+	Database      string `mapstructure:"database"      validate:"required"`
 	UseAuth       bool   `mapstructure:"useAuth"`
 	EnableTracing bool   `mapstructure:"enableTracing" default:"true"`
 }

@@ -4,7 +4,6 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/es/contracts/store"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
-	clients2 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/clients"
 	repositories2 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	createOrderCommandV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/commands"
 	createOrderDtosV1 "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
@@ -24,11 +23,10 @@ func ConfigOrdersMediator(
 	mongoOrderReadRepository repositories2.OrderMongoRepository,
 	orderAggregateStore store.AggregateStore[*aggregate.Order],
 	tracer tracing.AppTracer,
-	productServiceClient clients2.ProductServiceClient,
 ) error {
 	// https://stackoverflow.com/questions/72034479/how-to-implement-generic-interfaces
 	err := mediatr.RegisterRequestHandler[*createOrderCommandV1.CreateOrder, *createOrderDtosV1.CreateOrderResponseDto](
-		createOrderCommandV1.NewCreateOrderHandler(logger, orderAggregateStore, tracer, productServiceClient),
+		createOrderCommandV1.NewCreateOrderHandler(logger, orderAggregateStore, tracer),
 	)
 	if err != nil {
 		return err

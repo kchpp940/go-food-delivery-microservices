@@ -9,53 +9,30 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/mapper"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
-	clients "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/clients"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/aggregate"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
 )
 
 type CreateOrderHandler struct {
-	log                 logger.Logger
-	aggregateStore      store.AggregateStore[*aggregate.Order]
-	tracer              tracing.AppTracer
-	productServiceClient clients.ProductServiceClient
+	log logger.Logger
+	// goland can't detect this generic type, but it is ok in vscode
+	aggregateStore store.AggregateStore[*aggregate.Order]
+	tracer         tracing.AppTracer
 }
 
 func NewCreateOrderHandler(
 	log logger.Logger,
 	aggregateStore store.AggregateStore[*aggregate.Order],
 	tracer tracing.AppTracer,
-	productServiceClient clients.ProductServiceClient,
 ) *CreateOrderHandler {
-	return &CreateOrderHandler{
-		log:                 log,
-		aggregateStore:      aggregateStore,
-		tracer:              tracer,
-		productServiceClient: productServiceClient,
-	}
+	return &CreateOrderHandler{log: log, aggregateStore: aggregateStore, tracer: tracer}
 }
 
 func (c *CreateOrderHandler) Handle(
 	ctx context.Context,
 	command *CreateOrder,
 ) (*dtos.CreateOrderResponseDto, error) {
-	_, span := c.tracer.Start(ctx, "CreateOrderHandler.Handle")
-	defer span.End()
-
-	for _, item := range command.ShopItems {
-		product, err := c.productServiceClient.GetProductById(ctx, item.ProductId)
-		if err != nil {
-			return nil, err
-		}
-
-		if !product.GetIsAvailable() {
-			return nil, customErrors.NewBadRequestError(
-				fmt.Sprintf("[CreateOrderHandler_Handle] product with id: %s is not available", item.ProductId),
-			)
-		}
-	}
-
 	shopItems, err := mapper.Map[[]*value_objects.ShopItem](command.ShopItems)
 	if err != nil {
 		return nil,

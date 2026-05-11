@@ -11,8 +11,8 @@ import (
 var optionName = strcase.ToLowerCamel(typeMapper.GetGenericTypeNameByT[GrpcOptions]())
 
 type GrpcOptions struct {
-	Port        string `mapstructure:"port"        env:"TcpPort"`
-	Host        string `mapstructure:"host"        env:"Host"`
+	Port        string `mapstructure:"port"        env:"TcpPort"     validate:"required"`
+	Host        string `mapstructure:"host"        env:"Host"        validate:"required"`
 	Development bool   `mapstructure:"development" env:"Development"`
 	Name        string `mapstructure:"name"        env:"ShortTypeName"`
 }

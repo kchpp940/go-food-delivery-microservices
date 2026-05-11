@@ -11,7 +11,7 @@ import (
 var optionName = strcase.ToLowerCamel(typeMapper.GetGenericTypeNameByT[ElasticOptions]())
 
 type ElasticOptions struct {
-	URL string `mapstructure:"url"`
+	URL string `mapstructure:"url" validate:"required"`
 }
 
 func provideConfig(environment environment.Environment) (*ElasticOptions, error) {

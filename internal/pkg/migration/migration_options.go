@@ -16,10 +16,10 @@ const (
 )
 
 type MigrationOptions struct {
-	Host          string `mapstructure:"host"`
-	Port          int    `mapstructure:"port"`
-	User          string `mapstructure:"user"`
-	DBName        string `mapstructure:"dbName"`
+	Host          string `mapstructure:"host"          validate:"required"`
+	Port          int    `mapstructure:"port"          validate:"required,gt=0"`
+	User          string `mapstructure:"user"          validate:"required"`
+	DBName        string `mapstructure:"dbName"        validate:"required"`
 	SSLMode       bool   `mapstructure:"sslMode"`
 	Password      string `mapstructure:"password"`
 	VersionTable  string `mapstructure:"versionTable"`
