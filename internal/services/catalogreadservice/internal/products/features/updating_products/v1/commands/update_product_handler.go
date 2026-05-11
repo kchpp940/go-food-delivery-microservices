@@ -64,10 +64,6 @@ func (c *UpdateProductHandler) Handle(
 	product.Price = command.Price
 	product.Name = command.Name
 	product.Description = command.Description
-	product.IsAvailable = command.IsAvailable
-	product.ImageUrl = command.ImageUrl
-	product.ShopId = command.ShopId
-	product.ShopName = command.ShopName
 	product.UpdatedAt = command.UpdatedAt
 
 	_, err = c.mongoRepository.UpdateProduct(ctx, product)

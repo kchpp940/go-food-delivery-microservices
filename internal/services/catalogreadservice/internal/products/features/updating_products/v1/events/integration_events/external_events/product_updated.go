@@ -12,9 +12,5 @@ type ProductUpdatedV1 struct {
 	Name        string    `json:"name,omitempty"`
 	Description string    `json:"description,omitempty"`
 	Price       float64   `json:"price,omitempty"`
-	IsAvailable bool      `json:"isAvailable"`
-	ImageUrl    string    `json:"imageUrl,omitempty"`
-	ShopId      string    `json:"shopId,omitempty"`
-	ShopName    string    `json:"shopName,omitempty"`
 	UpdatedAt   time.Time `json:"updatedAt,omitempty"`
 }

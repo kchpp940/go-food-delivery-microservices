@@ -144,3 +144,7 @@ services-mocks:
 	cd internal/services/catalogwriteservice && mockery --output mocks --all
 	cd internal/services/catalogreadservice && mockery --output mocks --all
 	cd internal/services/orderservice && mockery --output mocks --all
+
+.PHONY: check-migration-consistency
+check-migration-consistency:
+	@./scripts/check-migration-consistency.sh

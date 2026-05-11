@@ -23,11 +23,8 @@ func NewDeleteProduct(productID uuid.UUID) *DeleteProduct {
 func NewDeleteProductWithValidation(productID uuid.UUID) (*DeleteProduct, error) {
 	command := NewDeleteProduct(productID)
 	err := command.Validate()
-	if err != nil {
-		return nil, err
-	}
 
-	return command, nil
+	return command, err
 }
 
 // IsTxRequest for enabling transactions on the mediatr pipeline

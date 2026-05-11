@@ -112,10 +112,6 @@ func seedData(
 			CreatedAt:   time.Now(),
 			Description: gofakeit.AdjectiveDescriptive(),
 			Price:       gofakeit.Price(100, 1000),
-			IsAvailable: true,
-			ImageUrl:    gofakeit.URL(),
-			ShopId:      uuid.NewV4().String(),
-			ShopName:    gofakeit.Company(),
 		},
 		{
 			Id:          uuid.NewV4().String(),
@@ -124,10 +120,6 @@ func seedData(
 			CreatedAt:   time.Now(),
 			Description: gofakeit.AdjectiveDescriptive(),
 			Price:       gofakeit.Price(100, 1000),
-			IsAvailable: true,
-			ImageUrl:    gofakeit.URL(),
-			ShopId:      uuid.NewV4().String(),
-			ShopName:    gofakeit.Company(),
 		},
 	}
 

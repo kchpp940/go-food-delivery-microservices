@@ -14,10 +14,6 @@ type UpdateProduct struct {
 	Name        string
 	Description string
 	Price       float64
-	IsAvailable bool
-	ImageUrl    string
-	ShopId      uuid.UUID
-	ShopName    string
 	UpdatedAt   time.Time
 }
 
@@ -26,48 +22,16 @@ func NewUpdateProduct(
 	name string,
 	description string,
 	price float64,
-	opts ...UpdateProductOption,
 ) *UpdateProduct {
 	command := &UpdateProduct{
 		ProductID:   productID,
 		Name:        name,
 		Description: description,
 		Price:       price,
-		IsAvailable: true,
 		UpdatedAt:   time.Now(),
 	}
 
-	for _, opt := range opts {
-		opt(command)
-	}
-
 	return command
-}
-
-type UpdateProductOption func(*UpdateProduct)
-
-func WithUpdateIsAvailable(isAvailable bool) UpdateProductOption {
-	return func(c *UpdateProduct) {
-		c.IsAvailable = isAvailable
-	}
-}
-
-func WithUpdateImageUrl(imageUrl string) UpdateProductOption {
-	return func(c *UpdateProduct) {
-		c.ImageUrl = imageUrl
-	}
-}
-
-func WithUpdateShopId(shopId uuid.UUID) UpdateProductOption {
-	return func(c *UpdateProduct) {
-		c.ShopId = shopId
-	}
-}
-
-func WithUpdateShopName(shopName string) UpdateProductOption {
-	return func(c *UpdateProduct) {
-		c.ShopName = shopName
-	}
 }
 
 func NewUpdateProductWithValidation(
@@ -75,15 +39,11 @@ func NewUpdateProductWithValidation(
 	name string,
 	description string,
 	price float64,
-	opts ...UpdateProductOption,
 ) (*UpdateProduct, error) {
-	command := NewUpdateProduct(productID, name, description, price, opts...)
+	command := NewUpdateProduct(productID, name, description, price)
 	err := command.Validate()
-	if err != nil {
-		return nil, err
-	}
 
-	return command, nil
+	return command, err
 }
 
 // IsTxRequest for enabling transactions on the mediatr pipeline

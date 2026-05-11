@@ -38,15 +38,11 @@ func (c *CreateProductHandler) Handle(
 	command *CreateProduct,
 ) (*dtos.CreateProductResponseDto, error) {
 	product := &models.Product{
-		Id:          command.Id,
+		Id:          command.Id, // we generate id ourselves because auto generate mongo string id column with type _id is not an uuid
 		ProductId:   command.ProductId,
 		Name:        command.Name,
 		Description: command.Description,
 		Price:       command.Price,
-		IsAvailable: command.IsAvailable,
-		ImageUrl:    command.ImageUrl,
-		ShopId:      command.ShopId,
-		ShopName:    command.ShopName,
 		CreatedAt:   command.CreatedAt,
 	}
 
