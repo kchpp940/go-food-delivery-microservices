@@ -3,25 +3,6 @@
     "serviceName": "catalogreadservice",
     "deliveryType": "http"
   },
-  "grpcDependencies": {
-    "orderservice": {
-      "name": "orderservice",
-      "host": "localhost",
-      "port": ":6005"
-    },
-    "catalogwriteservice": {
-      "name": "catalogwriteservice",
-      "host": "localhost",
-      "port": ":6003"
-    }
-  },
-  "messageQueue": {
-    "hostName": "localhost",
-    "port": 5672,
-    "httpPort": 15672,
-    "userName": "guest",
-    "password": "guest"
-  },
   "grpcOptions": {
     "name": "catalogsreadservice",
     "port": ":3300",

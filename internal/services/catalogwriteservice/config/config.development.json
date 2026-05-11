@@ -3,33 +3,6 @@
     "serviceName": "catalogwriteservice",
     "deliveryType": "http"
   },
-  "grpcDependencies": {
-    "orderservice": {
-      "name": "orderservice",
-      "host": "localhost",
-      "port": ":6005"
-    },
-    "catalogreadservice": {
-      "name": "catalogreadservice",
-      "host": "localhost",
-      "port": ":6004"
-    }
-  },
-  "database": {
-    "host": "localhost",
-    "port": 5432,
-    "user": "postgres",
-    "password": "postgres",
-    "dbName": "catalogs_write_service",
-    "sslMode": false
-  },
-  "messageQueue": {
-    "hostName": "localhost",
-    "port": 5672,
-    "httpPort": 15672,
-    "userName": "guest",
-    "password": "guest"
-  },
   "grpcOptions": {
     "name": "catalogwriteservice",
     "port": ":6003",
@@ -134,7 +107,7 @@
     "password": "postgres",
     "dbName": "catalogs_write_service",
     "sslMode": false,
-    "migrationsDir": "db/migrations/goose-migrate",
+    "migrationsDir": "db/migrations/goose",
     "skipMigration": false
   }
 }

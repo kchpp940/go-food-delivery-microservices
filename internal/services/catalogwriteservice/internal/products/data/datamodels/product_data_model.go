@@ -17,6 +17,10 @@ type ProductDataModel struct {
 	Name        string
 	Description string
 	Price       float64
+	IsAvailable bool
+	ImageUrl    string
+	ShopId      string
+	ShopName    string
 	CreatedAt   time.Time `gorm:"default:current_timestamp"`
 	UpdatedAt   time.Time
 	// for soft delete - https://gorm.io/docs/delete.html#Soft-Delete

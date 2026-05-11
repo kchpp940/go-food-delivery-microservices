@@ -2,21 +2,16 @@ package repositories
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
-	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/params"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
 
 	"github.com/elastic/go-elasticsearch/v8"
-	"emperror.dev/errors"
 	uuid "github.com/satori/go.uuid"
 )
-
-var ErrElasticRepositoryNotImplemented = errors.New("elastic order read repository not implemented")
 
 type elasticOrderReadRepository struct {
 	log           logger.Logger
@@ -36,14 +31,8 @@ func (e elasticOrderReadRepository) GetAllOrders(
 	ctx context.Context,
 	listQuery *utils.ListQuery,
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, fmt.Errorf("GetAllOrders: %w", ErrElasticRepositoryNotImplemented)
-}
-
-func (e elasticOrderReadRepository) GetUserOrders(
-	ctx context.Context,
-	queryParams *params.UserOrdersQueryParams,
-) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, fmt.Errorf("GetUserOrders: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) SearchOrders(
@@ -51,37 +40,43 @@ func (e elasticOrderReadRepository) SearchOrders(
 	searchText string,
 	listQuery *utils.ListQuery,
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
-	return nil, fmt.Errorf("SearchOrders: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) GetOrderById(
 	ctx context.Context,
 	uuid uuid.UUID,
 ) (*read_models.OrderReadModel, error) {
-	return nil, fmt.Errorf("GetOrderById: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) GetOrderByOrderId(
 	ctx context.Context,
 	uuid uuid.UUID,
 ) (*read_models.OrderReadModel, error) {
-	return nil, fmt.Errorf("GetOrderByOrderId: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) CreateOrder(
 	ctx context.Context,
 	order *read_models.OrderReadModel,
 ) (*read_models.OrderReadModel, error) {
-	return nil, fmt.Errorf("CreateOrder: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) UpdateOrder(
 	ctx context.Context,
 	order *read_models.OrderReadModel,
 ) (*read_models.OrderReadModel, error) {
-	return nil, fmt.Errorf("UpdateOrder: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }
 
 func (e elasticOrderReadRepository) DeleteOrderByID(ctx context.Context, uuid uuid.UUID) error {
-	return fmt.Errorf("DeleteOrderByID: %w", ErrElasticRepositoryNotImplemented)
+	// TODO implement me
+	panic("implement me")
 }

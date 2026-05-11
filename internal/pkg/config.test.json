@@ -85,7 +85,7 @@
     "password": "postgres",
     "dbName": "catalogs_service",
     "sslMode": false,
-    "migrationsDir": "db/migrations/goose-migrate",
+    "migrationsDir": "db/migrations/goose",
     "skipMigration": false
   }
 }

@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS products
     name        text,
     description text,
     price       numeric,
+    is_available boolean,
+    image_url   text,
+    shop_id     text,
+    shop_name   text,
     created_at  timestamp with time zone,
     updated_at  timestamp with time zone,
     deleted_at  timestamp with time zone

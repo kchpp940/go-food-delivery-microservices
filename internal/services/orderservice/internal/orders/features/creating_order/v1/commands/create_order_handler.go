@@ -12,46 +12,27 @@ import (
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/features/creating_order/v1/dtos"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/aggregate"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/value_objects"
-	products_service "github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/shared/grpc/genproto/products"
 )
 
 type CreateOrderHandler struct {
-	log                 logger.Logger
-	aggregateStore      store.AggregateStore[*aggregate.Order]
-	tracer              tracing.AppTracer
-	productsServiceClient products_service.ProductsServiceClient
+	log logger.Logger
+	// goland can't detect this generic type, but it is ok in vscode
+	aggregateStore store.AggregateStore[*aggregate.Order]
+	tracer         tracing.AppTracer
 }
 
 func NewCreateOrderHandler(
 	log logger.Logger,
 	aggregateStore store.AggregateStore[*aggregate.Order],
 	tracer tracing.AppTracer,
-	productsServiceClient products_service.ProductsServiceClient,
 ) *CreateOrderHandler {
-	return &CreateOrderHandler{
-		log: log,
-		aggregateStore: aggregateStore,
-		tracer: tracer,
-		productsServiceClient: productsServiceClient,
-	}
+	return &CreateOrderHandler{log: log, aggregateStore: aggregateStore, tracer: tracer}
 }
 
 func (c *CreateOrderHandler) Handle(
 	ctx context.Context,
 	command *CreateOrder,
 ) (*dtos.CreateOrderResponseDto, error) {
-	for _, item := range command.ShopItems {
-		_, err := c.productsServiceClient.GetProductById(ctx, &products_service.GetProductByIdReq{
-			ProductId: item.ProductId,
-		})
-		if err != nil {
-			return nil, customErrors.NewApplicationErrorWrap(
-				err,
-				fmt.Sprintf("[CreateOrderHandler_Handle.GetProductById] error validating product: %s", item.ProductId),
-			)
-		}
-	}
-
 	shopItems, err := mapper.Map[[]*value_objects.ShopItem](command.ShopItems)
 	if err != nil {
 		return nil,
