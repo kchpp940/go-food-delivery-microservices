@@ -2,10 +2,12 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/logger"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/otel/tracing"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/pkg/utils"
+	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/params"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/contracts/repositories"
 	"github.com/mehdihadeli/go-food-delivery-microservices/internal/services/orderservice/internal/orders/models/orders/read_models"
 
@@ -33,6 +35,13 @@ func (e elasticOrderReadRepository) GetAllOrders(
 ) (*utils.ListResult[*read_models.OrderReadModel], error) {
 	// TODO implement me
 	panic("implement me")
+}
+
+func (e elasticOrderReadRepository) GetUserOrders(
+	ctx context.Context,
+	queryParams *params.UserOrdersQueryParams,
+) (*utils.ListResult[*read_models.OrderReadModel], error) {
+	return nil, errors.New("GetUserOrders is not supported in elasticOrderReadRepository")
 }
 
 func (e elasticOrderReadRepository) SearchOrders(

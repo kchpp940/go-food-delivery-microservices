@@ -8,10 +8,11 @@ import "google/protobuf/timestamp.proto";
 
 
 message ShopItem {
-  string Title = 1;
-  string Description = 2;
-  uint64 Quantity = 3;
-  double Price = 4;
+  string ProductId = 1;
+  string Title = 2;
+  string Description = 3;
+  uint64 Quantity = 4;
+  double Price = 5;
 }
 
 message Order {
@@ -139,7 +140,4 @@ service OrdersService {
   rpc UpdateShoppingCart(UpdateShoppingCartReq) returns (UpdateShoppingCartRes);
   rpc GetOrderByID(GetOrderByIDReq) returns (GetOrderByIDRes);
   rpc GetOrders(GetOrdersReq) returns (GetOrdersRes);
-  rpc AcceptOrder(AcceptOrderReq) returns (AcceptOrderRes);
-  rpc StartDelivery(StartDeliveryReq) returns (StartDeliveryRes);
-  rpc DeliverOrder(DeliverOrderReq) returns (DeliverOrderRes);
 }
